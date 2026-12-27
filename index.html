@@ -1,0 +1,3352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080d17" />
+  <title>Suno Cover Studio Pro Web</title>
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+  <style>
+    :root {
+      --bg: #080d17;
+      --header: #0b1220;
+      --panel: #0e1626;
+      --card: #131d31;
+      --input: #09101d;
+      --border: #22304a;
+      --border-hi: #33476b;
+      --text: #f1f5f9;
+      --soft: #cbd5e1;
+      --muted: #7e91ad;
+      --emerald: #10b981;
+      --blue: #38bdf8;
+      --blue-btn: #2563eb;
+      --violet: #8b5cf6;
+      --violet-dk: #7c3aed;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --teal: #0f766e;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      font-size: 13.5px;
+      line-height: 1.4;
+      min-height: 100vh;
+    }
+
+    .app-header {
+      background: var(--header);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0b1220, #131d31);
+      border: 2px solid var(--emerald);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #f1f5f9;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.28);
+    }
+    .brand-title { font-size: 16px; font-weight: 700; color: #fff; }
+    .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #0f172a;
+      color: var(--soft);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .pill-emerald { background: #064e3b; color: #6ee7b7; border-color: #059669; }
+    .pill-blue { background: #0a2540; color: #7dd3fc; border-color: #0284c7; }
+    .pill-amber { background: #2d1e05; color: #fcd34d; border-color: #d97706; }
+    .pill-rose { background: #340a15; color: #fda4af; border-color: #e11d48; }
+
+    /* Sticky Navigation Tabs - Always visible on scroll */
+    .nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+    .nav-bar {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+    .nav-tab {
+      flex: 0 0 auto;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+    .nav-tab:hover { background: #1c2942; color: #fff; }
+    .nav-tab.active { background: var(--blue-btn); color: #fff; }
+
+    .main { max-width: 1400px; margin: 12px auto 44px; padding: 0 12px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: flex; flex-direction: column; gap: 10px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .card-dark {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .col-stack { display: flex; flex-direction: column; gap: 8px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .row-between {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .grow { flex: 1 1 180px; min-width: 0; }
+    .divider { height: 1px; background: var(--border); margin: 2px 0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 780px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .sec-title { font-size: 13px; font-weight: 700; color: #fff; letter-spacing: 0.2px; }
+    .sec-sub { font-size: 11px; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: 0.4px; }
+    .lbl { font-size: 12px; font-weight: 600; color: var(--soft); white-space: nowrap; }
+    .text-muted { color: var(--muted); }
+    .text-emerald { color: #34d399; }
+    .text-blue { color: var(--blue); }
+    .text-amber { color: #fcd34d; }
+    .text-rose { color: #fda4af; }
+    .mono { font-family: Consolas, 'SFMono-Regular', Menlo, monospace; }
+
+    input[type="text"], input[type="number"], select, textarea {
+      background: var(--input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-family: inherit;
+      font-size: 12.5px;
+      outline: none;
+      max-width: 100%;
+    }
+    input[type="text"]:focus, input[type="number"]:focus, select:focus, textarea:focus {
+      border-color: var(--blue);
+    }
+    textarea.editor {
+      width: 100%;
+      min-height: 290px;
+      resize: vertical;
+      line-height: 1.48;
+      padding: 12px;
+      font-size: 13px;
+    }
+    label.chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--soft);
+      cursor: pointer;
+    }
+    input[type="checkbox"], input[type="radio"] { accent-color: var(--emerald); cursor: pointer; }
+    input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 1px solid var(--border);
+      background: #22304a;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: filter 0.12s, background 0.12s;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { filter: brightness(1.12); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sm { padding: 4px 9px; font-size: 11.5px; }
+    .btn-emerald { background: var(--emerald); color: #042f1e; border-color: #059669; }
+    .btn-blue { background: var(--blue-btn); color: #fff; border-color: #1d4ed8; }
+    .btn-cyan { background: var(--blue); color: #082f49; border-color: #0284c7; }
+    .btn-sky { background: #0284c7; color: #fff; border-color: #0369a1; }
+    .btn-violet { background: var(--violet-dk); color: #fff; border-color: var(--violet); }
+    .btn-amber { background: #b45309; color: #fef3c7; border-color: var(--amber); }
+    .btn-rose { background: #be123c; color: #fff; border-color: var(--rose); }
+    .btn-teal { background: var(--teal); color: #fff; border-color: #14b8a6; }
+    .btn-slate { background: #334155; color: #f1f5f9; border-color: #475569; }
+    .btn-file { position: relative; overflow: hidden; }
+    .btn-file input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: #1e293b;
+      color: var(--soft);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .chip-btn:hover { border-color: var(--blue); color: #fff; }
+    .chip-btn.active { background: var(--blue-btn); border-color: var(--blue); color: #fff; }
+
+    .meter {
+      width: 100%;
+      height: 6px;
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .meter-fill { height: 100%; width: 0%; background: var(--emerald); transition: width 0.2s, background 0.2s; }
+
+    /* Compact uniform Explorer tables with clean horizontal scroll */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--input);
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .explorer-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      min-width: 720px;
+    }
+    .explorer-table th,
+    .explorer-table td {
+      white-space: nowrap;
+      padding: 8px 10px;
+      height: 36px;
+      line-height: 1.2;
+      text-align: left;
+      border-bottom: 1px solid #18243c;
+    }
+    .explorer-table th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #18243c;
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      user-select: none;
+    }
+    .explorer-table th.sortable { cursor: pointer; }
+    .explorer-table th.sortable:hover { background: #21314f; }
+    .explorer-table tbody tr { cursor: pointer; }
+    .explorer-table tbody tr:hover td { filter: brightness(1.12); }
+
+    /* Selected base song */
+    .explorer-table tbody tr.selected td {
+      background: #1d4ed8 !important;
+      color: #ffffff !important;
+      font-weight: 700;
+    }
+
+    /* Compatibility Color Coding */
+    .explorer-table tbody tr.compat-perfect td {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+    }
+    .explorer-table tbody tr.compat-good td {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+    }
+    .explorer-table tbody tr.compat-bridge td {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fde68a;
+    }
+    .explorer-table tbody tr.compat-hard td {
+      color: var(--muted);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px 14px !important;
+      height: auto !important;
+      white-space: normal !important;
+      font-size: 13px;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border-hi);
+      background: var(--input);
+      border-radius: 12px;
+      padding: 22px 14px;
+      text-align: center;
+      color: var(--soft);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .dropzone.dragover { border-color: var(--emerald); background: #07281e; }
+    #waveCanvas {
+      width: 100%;
+      height: 110px;
+      display: block;
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .toast-box {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .toast {
+      background: #0b1220;
+      border: 1px solid var(--emerald);
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .toast.warn { border-color: var(--amber); color: #fde68a; }
+    .toast.err { border-color: var(--rose); color: #fda4af; }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 150;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      background: var(--card);
+      border: 1px solid var(--border-hi);
+      border-radius: 14px;
+      padding: 18px;
+      max-width: 400px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">S</div>
+        <span class="brand-title">Suno Cover Studio Pro Web</span>
+        <span class="pill pill-emerald">100% Local • PC &amp; Móvil</span>
+      </div>
+      <div class="chips">
+        <span id="chipBpm" class="pill">BPM: —</span>
+        <span id="chipKey" class="pill">Clave: —</span>
+        <span id="chipVoice" class="pill">Voz: —</span>
+        <span id="chipStatus" class="pill pill-emerald">● Listo</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Navigation Tabs -->
+  <div class="nav-wrap">
+    <nav class="nav-bar" aria-label="Pestañas principales">
+      <button type="button" class="nav-tab active" data-tab="orig" onclick="window.switchTab('orig')">🎵 Original (.txt)</button>
+      <button type="button" class="nav-tab" data-tab="esp" onclick="window.switchTab('esp')">🌎 Español (.txt)</button>
+      <button type="button" class="nav-tab" data-tab="estilos" onclick="window.switchTab('estilos')">✨ Estilos Pro</button>
+      <button type="button" class="nav-tab" data-tab="idioma" onclick="window.switchTab('idioma')">🌐 Idioma</button>
+      <button type="button" class="nav-tab" data-tab="explorador" onclick="window.switchTab('explorador')">📂 Explorador</button>
+      <button type="button" class="nav-tab" data-tab="audio" onclick="window.switchTab('audio')">🎧 Audio Suno</button>
+    </nav>
+  </div>
+
+  <!-- Standalone tab switcher (never blocked by errors in the main script) -->
+  <script>
+    window.switchTab = function(name) {
+      document.querySelectorAll('.nav-tab').forEach(function(b) {
+        b.classList.toggle('active', b.getAttribute('data-tab') === name);
+      });
+      document.querySelectorAll('.tab-panel').forEach(function(p) {
+        p.classList.toggle('active', p.id === 'panel-' + name);
+      });
+      if (name === 'audio' && typeof window.drawWaveformSafe === 'function') {
+        setTimeout(window.drawWaveformSafe, 30);
+      }
+    };
+  </script>
+
+  <!-- Main Workspace -->
+  <main class="main">
+
+    <!-- 1. ORIGINAL (.txt) -->
+    <section id="panel-orig" class="tab-panel active">
+      <div class="card row-between">
+        <div class="row grow">
+          <label class="lbl" for="origFileName">Archivo:</label>
+          <input id="origFileName" type="text" class="grow mono" placeholder="COVER_SUNO_Tema.txt" />
+        </div>
+        <div class="row">
+          <button type="button" class="btn btn-teal" id="btnOrigRestore">↩️ Original</button>
+          <button type="button" class="btn btn-sky" id="btnOrigAnalyze">🔎 Analizar Todo</button>
+          <button type="button" class="btn" id="btnOrigTags">🏷️ Aplicar Tags</button>
+          <button type="button" class="btn" id="btnOrigCopyLyrics">📋 Solo LYRICS</button>
+          <button type="button" class="btn" id="btnOrigCopyAll">📋 Todo</button>
+          <button type="button" class="btn btn-rose" id="btnOrigClear">🗑️ Limpiar</button>
+        </div>
+      </div>
+
+      <div class="card col-stack">
+        <div class="row">
+          <label class="lbl" for="origScope">Alcance:</label>
+          <select id="origScope">
+            <option>Auto (Detector)</option>
+            <option>Solo Selección (sombrea)</option>
+            <option>Solo Coros</option>
+            <option>Solo Versos</option>
+            <option>Solo Puente / Outro</option>
+            <option>Final → Inicio: 25%</option>
+            <option>Final → Inicio: 40%</option>
+            <option>Final → Inicio: 55%</option>
+            <option>Final → Inicio: 75%</option>
+            <option>Solo Coros y Riesgos</option>
+            <option>Todo (100%)</option>
+          </select>
+
+          <label class="lbl" for="origFilterLevel">Nivel:</label>
+          <select id="origFilterLevel" class="sync-filter-level">
+            <option>Clásico (Actual)</option>
+            <option>Fuerte 6.1</option>
+            <option>Máximo 6.1</option>
+          </select>
+
+          <button type="button" class="btn btn-slate" id="btnOrigSyl">🔤 Silabear</button>
+          <button type="button" class="btn btn-violet" id="btnOrigAntiFilter">🛡️ Anti-Filtro</button>
+          <button type="button" class="btn btn-rose" id="btnOrigAutoRisk">⚡ Auto Riesgo</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="row">
+          <label class="lbl" for="origPartVoice">Voz parte:</label>
+          <select id="origPartVoice">
+            <option selected>Mujer</option>
+            <option>Hombre</option>
+            <option>Niño</option>
+            <option>Niña</option>
+            <option>Quitar tag de voz</option>
+          </select>
+          <button type="button" class="btn btn-sky" id="btnOrigApplyVoice">🎤 Aplicar Voz</button>
+          <span class="text-muted" style="font-size:11.5px;">Asigna voz a las líneas sombreadas o al Alcance sin borrar tus [tags] de género.</span>
+        </div>
+      </div>
+
+      <div class="card-dark col-stack">
+        <div class="row-between">
+          <div class="row">
+            <span class="sec-sub">ANALIZADOR INTEGRAL</span>
+            <span id="origRiskPill" class="pill">RIESGO: —</span>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-sm btn-sky" id="btnOrigPolish">🩺 Pulir Oído</button>
+            <button type="button" class="btn btn-sm btn-emerald" id="btnOrigSendToPro">➡️ Enviar a Estilos Pro</button>
+          </div>
+        </div>
+        <div id="origDiag1" style="font-size:12px;">Estilo original: — | Bases detectadas: —</div>
+        <div id="origDiag2" class="text-muted" style="font-size:11.5px;">Estructura: — | Pega una letra y pulsa «🔎 Analizar Todo».</div>
+      </div>
+
+      <div class="card row">
+        <span class="lbl text-amber">🏷️ Sello DJ:</span>
+        <input id="origSealText" type="text" class="mono" style="width:185px;" value="SHEYVER... IN THA MIX" />
+        <select id="origSealPos">
+          <option>Inicio</option>
+          <option>Medio</option>
+          <option>Final</option>
+          <option>Inicio + Final</option>
+          <option>Inicio + Medio + Final</option>
+          <option>En el cursor</option>
+        </select>
+        <select id="origSealVoice">
+          <option>Voz Gruesa / Grave</option>
+          <option>Hombre</option>
+          <option>Mujer</option>
+          <option>Niño</option>
+          <option>Niña</option>
+          <option>Mixto (Hombre + Mujer)</option>
+          <option>Vocoder / Robótica</option>
+          <option>Locutor Radio / Cabina</option>
+          <option>Mujer Sensual / Aireada</option>
+          <option>Coro Estadio / Multitud</option>
+          <option>MC Urbano</option>
+          <option>Voz Oscura</option>
+        </select>
+        <select id="origSealEmo">
+          <option>Fuerte / Potente</option>
+          <option>Gritando / Euforia Club</option>
+          <option>Romántico / Suave</option>
+          <option>Susurro / Eco</option>
+          <option>Épico / Dramático</option>
+          <option>Club MC / Megáfono</option>
+          <option>Stutter / Eco Repetido</option>
+          <option>Misterioso / Oscuro</option>
+          <option>Seductor / Sensual</option>
+          <option>Alegre / Festivo</option>
+          <option>En Vivo / Animador Fiesta</option>
+          <option>Agresivo / Rabioso</option>
+        </select>
+        <label class="chk"><input type="checkbox" id="origSealReplace" /> Reemplazar</label>
+        <button type="button" class="btn btn-sm btn-amber" id="btnOrigInsertSeal">🏷️ Insertar Sello</button>
+        <button type="button" class="btn btn-sm btn-slate" id="btnOrigRemoveSeal">🗑️ Quitar</button>
+      </div>
+
+      <div class="card-dark col-stack">
+        <div class="row-between">
+          <div class="row">
+            <span class="sec-sub">🎨 STYLE OF MUSIC</span>
+            <span id="origTopStyleCount" class="mono text-emerald" style="font-size:11.5px;font-weight:700;">0 / 1000</span>
+            <span id="origTopLyricsCount" class="mono text-emerald" style="font-size:11.5px;font-weight:700;">| Lyrics: 0 / 5000</span>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-sm btn-slate" id="btnOrigToggleTags">🏷️ Clásico↔Compacto</button>
+            <button type="button" class="btn btn-sm btn-slate" id="btnOrigGoPro">✨ Estilos Pro</button>
+            <button type="button" class="btn btn-sm" id="btnOrigCopyTitle">📋 Title</button>
+            <button type="button" class="btn btn-sm" id="btnOrigCopyExclude">📋 Exclude</button>
+            <button type="button" class="btn btn-sm" id="btnOrigCopyStyleB">📋 Style B</button>
+            <button type="button" class="btn btn-sm btn-cyan" id="btnOrigCopyStyle">📋 Copiar Style</button>
+          </div>
+        </div>
+        <textarea id="origStylePreview" rows="2" readonly class="mono" style="width:100%;color:#6ee7b7;resize:none;" placeholder="Aquí aparecerá el STYLE OF MUSIC..."></textarea>
+      </div>
+
+      <div class="card col-stack">
+        <textarea id="origEditor" class="editor mono" spellcheck="false" placeholder="Pega aquí tu archivo COVER_SUNO_*.txt o tu letra..."></textarea>
+        <div class="row-between" style="font-size:12px;">
+          <span class="text-muted">📝 Campo LYRICS para Suno (límite máx. 5,000 caracteres):</span>
+          <span id="origLyricsFooter" class="mono text-emerald" style="font-weight:700;">0 / 5000 · OK</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ESPAÑOL (.txt) -->
+    <section id="panel-esp" class="tab-panel">
+      <div class="card row-between">
+        <div class="row grow">
+          <label class="lbl" for="espFileName">Archivo:</label>
+          <input id="espFileName" type="text" class="grow mono" placeholder="COVER_SUNO_ESPANOL_Tema.txt" />
+        </div>
+        <div class="row">
+          <button type="button" class="btn btn-teal" id="btnEspRestore">↩️ Original</button>
+          <button type="button" class="btn btn-slate" id="btnEspSyl">🔤 Silabear</button>
+          <button type="button" class="btn btn-violet" id="btnEspAntiFilter">🛡️ Anti-Filtro</button>
+          <button type="button" class="btn" id="btnEspCopyLyrics">📋 Solo LYRICS</button>
+          <button type="button" class="btn" id="btnEspCopyAll">📋 Todo</button>
+          <button type="button" class="btn btn-rose" id="btnEspClear">🗑️ Limpiar</button>
+        </div>
+      </div>
+
+      <div class="card col-stack">
+        <div class="row">
+          <label class="lbl" for="espScope">Alcance:</label>
+          <select id="espScope">
+            <option>Solo Coros</option>
+            <option>Solo Versos</option>
+            <option>Solo Puente / Outro</option>
+            <option>Solo Selección (sombrea)</option>
+            <option>Final → Inicio: 25%</option>
+            <option>Final → Inicio: 40%</option>
+            <option>Final → Inicio: 55%</option>
+            <option>Final → Inicio: 75%</option>
+            <option>Todo (100%)</option>
+          </select>
+
+          <label class="lbl" for="espPartLang">Idioma:</label>
+          <select id="espPartLang">
+            <option>Inglés</option>
+            <option>Inglés Canadiense / Patois (Dancehall)</option>
+            <option>Español</option>
+            <option>Nórdico (Sueco)</option>
+            <option>Nórdico (Noruego)</option>
+            <option>Nórdico (Danés)</option>
+            <option>Nórdico (Islandés)</option>
+            <option>Nórdico (Finés)</option>
+            <option>Quechua</option>
+            <option>Portugués</option>
+            <option>Francés</option>
+            <option>Italiano</option>
+            <option>Turco</option>
+            <option>Rumano</option>
+            <option>Alemán</option>
+            <option>Árabe</option>
+          </select>
+
+          <label class="lbl" for="espFilterLevel">Nivel Filtro:</label>
+          <select id="espFilterLevel" class="sync-filter-level">
+            <option>Clásico (Actual)</option>
+            <option>Fuerte 6.1</option>
+            <option>Máximo 6.1</option>
+          </select>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="row">
+          <button type="button" class="btn btn-blue" id="btnEspTranslatePart">🌐 Traducir Parte</button>
+          <button type="button" class="btn btn-teal" id="btnEspRevertPart">↩️ Parte a Original</button>
+          <label class="lbl" for="espPartVoice">Voz:</label>
+          <select id="espPartVoice">
+            <option selected>Mujer</option>
+            <option>Hombre</option>
+            <option>Niño</option>
+            <option>Niña</option>
+            <option>Quitar tag de voz</option>
+          </select>
+          <button type="button" class="btn btn-sky" id="btnEspApplyVoice">🎤 Voz Parte</button>
+          <span class="text-muted" style="font-size:11.5px;">Traduce, regresa al original o asigna voz por partes.</span>
+        </div>
+      </div>
+
+      <div class="card row">
+        <span class="lbl text-amber">🏷️ Sello DJ:</span>
+        <input id="espSealText" type="text" class="mono" style="width:185px;" value="SHEYVER... IN THA MIX" />
+        <select id="espSealPos">
+          <option>Inicio</option>
+          <option>Medio</option>
+          <option>Final</option>
+          <option>Inicio + Final</option>
+          <option>Inicio + Medio + Final</option>
+          <option>En el cursor</option>
+        </select>
+        <select id="espSealVoice">
+          <option>Voz Gruesa / Grave</option>
+          <option>Hombre</option>
+          <option>Mujer</option>
+          <option>Niño</option>
+          <option>Niña</option>
+          <option>Mixto (Hombre + Mujer)</option>
+          <option>Vocoder / Robótica</option>
+          <option>Locutor Radio / Cabina</option>
+          <option>Mujer Sensual / Aireada</option>
+          <option>Coro Estadio / Multitud</option>
+          <option>MC Urbano</option>
+          <option>Voz Oscura</option>
+        </select>
+        <select id="espSealEmo">
+          <option>Fuerte / Potente</option>
+          <option>Gritando / Euforia Club</option>
+          <option>Romántico / Suave</option>
+          <option>Susurro / Eco</option>
+          <option>Épico / Dramático</option>
+          <option>Club MC / Megáfono</option>
+          <option>Stutter / Eco Repetido</option>
+          <option>Misterioso / Oscuro</option>
+          <option>Seductor / Sensual</option>
+          <option>Alegre / Festivo</option>
+          <option>En Vivo / Animador Fiesta</option>
+          <option>Agresivo / Rabioso</option>
+        </select>
+        <label class="chk"><input type="checkbox" id="espSealReplace" /> Reemplazar</label>
+        <button type="button" class="btn btn-sm btn-amber" id="btnEspInsertSeal">🏷️ Insertar Sello</button>
+        <button type="button" class="btn btn-sm btn-slate" id="btnEspRemoveSeal">🗑️ Quitar</button>
+      </div>
+
+      <div class="card-dark col-stack">
+        <div class="row-between">
+          <div class="row">
+            <span class="sec-sub">🎨 STYLE OF MUSIC</span>
+            <span id="espTopStyleCount" class="mono text-emerald" style="font-size:11.5px;font-weight:700;">0 / 1000</span>
+            <span id="espTopLyricsCount" class="mono text-emerald" style="font-size:11.5px;font-weight:700;">| Lyrics: 0 / 5000</span>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-sm btn-slate" id="btnEspToggleTags">🏷️ Clásico↔Compacto</button>
+            <button type="button" class="btn btn-sm btn-slate" id="btnEspGoPro">✨ Estilos Pro</button>
+            <button type="button" class="btn btn-sm" id="btnEspCopyTitle">📋 Title</button>
+            <button type="button" class="btn btn-sm" id="btnEspCopyExclude">📋 Exclude</button>
+            <button type="button" class="btn btn-sm" id="btnEspCopyStyleB">📋 Style B</button>
+            <button type="button" class="btn btn-sm btn-cyan" id="btnEspCopyStyle">📋 Copiar Style</button>
+          </div>
+        </div>
+        <textarea id="espStylePreview" rows="2" readonly class="mono" style="width:100%;color:#6ee7b7;resize:none;" placeholder="Aquí aparecerá el STYLE OF MUSIC..."></textarea>
+      </div>
+
+      <div class="card col-stack">
+        <textarea id="espEditor" class="editor mono" spellcheck="false" placeholder="Pega aquí tu archivo COVER_SUNO_ESPANOL_*.txt o tu letra..."></textarea>
+        <div class="row-between" style="font-size:12px;">
+          <span class="text-muted">📝 Campo LYRICS para Suno (límite máx. 5,000 caracteres):</span>
+          <span id="espLyricsFooter" class="mono text-emerald" style="font-weight:700;">0 / 5000 · OK</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ESTILOS PRO -->
+    <section id="panel-estilos" class="tab-panel">
+      <div class="card col-stack">
+        <div class="row-between">
+          <div class="row">
+            <span class="sec-title">✨ GENERADOR DE ESTILOS PRO (MAX MODE)</span>
+            <span id="proCatalogCount" class="pill pill-emerald">0 estilos • 0 cat.</span>
+          </div>
+          <div class="row">
+            <label class="btn btn-amber btn-file">
+              ⬆️ Cargar presets_suno.json
+              <input id="proJsonInput" type="file" accept=".json" />
+            </label>
+            <button type="button" class="btn btn-sm btn-slate" id="btnProResetPresets">↺ Reset Presets</button>
+            <span class="pill pill-blue">Límite ≤ 1000 chars</span>
+          </div>
+        </div>
+
+        <div class="card-dark col-stack">
+          <span class="sec-sub" style="color:#fbbf24;">🔥 TOP VIRAL &amp; BAILABLE</span>
+          <div id="viralChips" class="row" style="gap:6px;"></div>
+        </div>
+
+        <div class="card-dark col-stack">
+          <div class="row-between">
+            <span class="sec-sub" style="color:#6ee7b7;">🔎 Decodificador (desde tu Biblioteca / Artistas)</span>
+            <span class="pill pill-emerald">Experimental</span>
+          </div>
+          <div class="row">
+            <input id="proDecoderInput" type="text" class="grow" list="proDecoderList" placeholder="Buscar canción, artista o género..." />
+            <datalist id="proDecoderList"></datalist>
+            <button type="button" class="btn btn-emerald" id="btnProDecode">🔍 Decodificar</button>
+          </div>
+          <div id="proDecoderStatus" class="text-muted" style="font-size:11.5px;">Escribe un tema de tu Explorador, un preset o un artista de referencia y pulsa «🔍 Decodificar».</div>
+        </div>
+
+        <div class="row">
+          <label class="lbl text-blue" for="proSearch">🔍 Buscar:</label>
+          <input id="proSearch" type="text" class="grow" placeholder="Buscar estilo o categoría (ej. cumbia, celtic, nordic, merengue, techno)..." />
+          <button type="button" class="btn btn-slate" id="btnProClearSearch">✕</button>
+        </div>
+
+        <div class="grid-3">
+          <div class="row">
+            <label class="lbl" for="proHeader">Header:</label>
+            <select id="proHeader" class="grow">
+              <option>MAX Completo</option>
+              <option>Compacto Pro</option>
+              <option>Sin Header</option>
+            </select>
+          </div>
+          <div class="row" style="grid-column: span 2;">
+            <label class="lbl" for="proCategory">Categoría:</label>
+            <select id="proCategory" class="grow"></select>
+          </div>
+        </div>
+
+        <div class="row">
+          <label class="lbl" for="proPreset">Género:</label>
+          <select id="proPreset" class="grow"></select>
+          <button type="button" class="btn" id="btnProFav">☆ Fav</button>
+          <label class="lbl" for="proBpm">BPM:</label>
+          <input id="proBpm" type="number" min="50" max="220" value="96" style="width:74px;text-align:center;" class="mono" />
+          <button type="button" class="btn btn-sm btn-slate" id="btnProSyncAudio">↺ Audio actual</button>
+          <button type="button" class="btn btn-sm btn-sky" id="btnProPresetBpm">⚡ BPM género</button>
+        </div>
+
+        <div class="grid-3">
+          <div class="row">
+            <label class="lbl" for="proVoice">Voz:</label>
+            <select id="proVoice" class="grow">
+              <option>Dueto Mixto</option>
+              <option>Dueto Masculino</option>
+              <option>Dueto Femenino</option>
+              <option>Voz Masculina</option>
+              <option>Voz Femenina</option>
+              <option>Voz Niño</option>
+              <option>Voz Niña</option>
+              <option>Instrumental</option>
+            </select>
+          </div>
+          <div class="row">
+            <label class="lbl" for="proVocalLang">Idioma:</label>
+            <select id="proVocalLang" class="grow">
+              <option>Spanish</option>
+              <option>English</option>
+              <option>Canadian Urban / Patois (Dancehall)</option>
+              <option>Bilingual</option>
+              <option>Neutral</option>
+              <option>Nordic (Nórdico)</option>
+              <option>Swedish (Nórdico)</option>
+              <option>Norwegian (Nórdico)</option>
+            </select>
+          </div>
+          <div class="row">
+            <label class="lbl" for="proFamily">Familia:</label>
+            <select id="proFamily" class="grow">
+              <option>Urbano</option>
+              <option>Electrónica</option>
+              <option>Latino Orgánico</option>
+              <option>Banda / Rock</option>
+              <option>Balada / Acústico</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="row">
+            <label class="lbl" for="proCustomGenre">Género libre:</label>
+            <input id="proCustomGenre" type="text" class="grow" placeholder="Opcional (ej. Cumbia Synth)" />
+          </div>
+          <div class="row">
+            <label class="lbl" for="proExtraInst">Instrumentos extra:</label>
+            <input id="proExtraInst" type="text" class="grow" placeholder="Ej: gaita, accordion, guiro" />
+          </div>
+          <div class="row">
+            <label class="lbl" for="proTagMode">Modo Tags:</label>
+            <select id="proTagMode" class="grow">
+              <option>Auto (≤4850)</option>
+              <option>Clásico (Apilado)</option>
+              <option>Compacto (1 Línea)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card-dark col-stack">
+          <div class="row-between">
+            <span class="sec-sub">🎛️ MEZCLADOR DE ESTILOS (2 A 4 ESTILOS)</span>
+            <span id="mixStatus" class="text-muted" style="font-size:11.5px;">0 / 4 en mezcla</span>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-sm btn-sky" id="btnMixAdd">➕ Agregar género actual</button>
+            <button type="button" class="btn btn-sm btn-emerald" id="btnMixFuse">🎛️ Fusionar</button>
+            <button type="button" class="btn btn-sm btn-slate" id="btnMixPop">➖ Quitar</button>
+            <button type="button" class="btn btn-sm btn-slate" id="btnMixClear">🧹 Limpiar</button>
+            <input id="mixCustomName" type="text" class="grow" placeholder="Nombre de fusión (opcional)" />
+          </div>
+          <span id="mixList" class="text-muted" style="font-size:11.5px;">Elige un género y pulsa «➕ Agregar género actual».</span>
+        </div>
+
+        <!-- Checkboxes activos por defecto justo encima de Dinámica -->
+        <div class="row" style="gap:14px;">
+          <label class="chk"><input type="checkbox" id="proFlip" checked /> Cambio de Género (Audio 45-60% / Style 75-85%)</label>
+          <label class="chk"><input type="checkbox" id="proAdaptTags" checked /> Reescribir [Verse]/[Chorus] al aplicar</label>
+        </div>
+
+        <div class="row" style="gap:14px;">
+          <span class="lbl text-muted">Dinámica:</span>
+          <label class="chk"><input type="checkbox" class="pro-mod" value="starting with a soft atmospheric intro and gentle chords" /> Intro Suave</label>
+          <label class="chk"><input type="checkbox" class="pro-mod" value="evolving through multiple beat switches and shifting drum grooves" /> Multi-Base / Beat Switch</label>
+          <label class="chk"><input type="checkbox" class="pro-mod" value="changing kick punch and tight snapping snare patterns across sections" /> Kick &amp; Snare Variación</label>
+          <label class="chk"><input type="checkbox" class="pro-mod" value="building into an explosive sub-bass drop and high-energy climax" /> Explosión / Drop</label>
+          <label class="chk"><input type="checkbox" id="chkProRandomBases" value="evolving through multiple dembow beat switches alternating deep 51Hz sub, dry 68Hz chest-punch, gapped FL5 bounce, vintage 2004 dark mono body and wide stereo hats" /> 🎲 Bases Aleatorias</label>
+        </div>
+
+        <div class="col-stack">
+          <div class="row-between">
+            <span class="lbl text-muted">STYLE OF MUSIC:</span>
+            <span id="proCharCount" class="mono text-emerald" style="font-size:12px;font-weight:700;">0 / 1000</span>
+          </div>
+          <div class="meter"><div id="proCharBar" class="meter-fill"></div></div>
+          <textarea id="proStyleOutput" rows="4" class="mono" style="width:100%;color:#6ee7b7;resize:vertical;"></textarea>
+          <div class="card-dark mono" style="padding:8px 10px;font-size:11.5px;color:var(--soft);">
+            <strong>Exclude:</strong> <span id="proExcludeOutput">—</span>
+          </div>
+        </div>
+
+        <div class="row">
+          <button type="button" class="btn" id="btnProRegen">🔄 Regenerar</button>
+          <button type="button" class="btn btn-cyan" id="btnProCopy">📋 Copiar Style</button>
+          <button type="button" class="btn btn-blue" id="btnProApplyOrig">⚡ Aplicar a Original</button>
+          <button type="button" class="btn btn-emerald" id="btnProApplyEsp">⚡ Aplicar a Español</button>
+          <button type="button" class="btn btn-violet" id="btnProApplyBoth">⚡ Aplicar a Ambos</button>
+          <button type="button" class="btn btn-amber" id="btnProRemixBases">🎲 Re-mezclar Bases</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. IDIOMA -->
+    <section id="panel-idioma" class="tab-panel">
+      <div class="card col-stack" style="padding:18px;">
+        <div class="row-between">
+          <span class="sec-title">🌐 CONVERTIDOR DE IDIOMA</span>
+          <span class="pill pill-blue">Métrica + Hooks + Sello SHEYVER</span>
+        </div>
+
+        <div class="row" style="gap:14px;">
+          <div class="row">
+            <label class="lbl" for="trLang">Idioma destino:</label>
+            <select id="trLang">
+              <option>Inglés</option>
+              <option>Inglés Canadiense / Patois (Dancehall)</option>
+              <option>Español</option>
+              <option>Nórdico (Sueco)</option>
+              <option>Nórdico (Noruego)</option>
+              <option>Nórdico (Danés)</option>
+              <option>Nórdico (Islandés)</option>
+              <option>Nórdico (Finés)</option>
+              <option>Quechua</option>
+              <option>Portugués</option>
+              <option>Francés</option>
+              <option>Italiano</option>
+              <option>Turco</option>
+              <option>Rumano</option>
+              <option>Alemán</option>
+              <option>Árabe</option>
+            </select>
+          </div>
+          <div class="row">
+            <label class="lbl" for="trSource">Fuente (Prompt):</label>
+            <select id="trSource">
+              <option>Editor Español</option>
+              <option>Editor Original</option>
+            </select>
+          </div>
+          <div class="row">
+            <label class="lbl" for="trFilterLevel">Nivel Filtro:</label>
+            <select id="trFilterLevel" class="sync-filter-level">
+              <option>Clásico (Actual)</option>
+              <option>Fuerte 6.1</option>
+              <option>Máximo 6.1</option>
+            </select>
+          </div>
+          <label class="chk"><input type="checkbox" id="trSyl" /> Silabear (ES/QU)</label>
+          <label class="chk"><input type="checkbox" id="trAntiFilter" /> Anti-Filtro</label>
+          <label class="chk"><input type="checkbox" id="trKeepHooks" checked /> Conservar hooks/adlibs</label>
+          <label class="chk"><input type="checkbox" id="trAddTag" checked /> Sello final SHEYVER... IN THA MIX</label>
+        </div>
+
+        <div class="row">
+          <button type="button" class="btn btn-blue" id="btnTrOrig">🌐 Traducir Editor Original</button>
+          <button type="button" class="btn btn-emerald" id="btnTrEsp">🌐 Traducir Editor Español</button>
+          <button type="button" class="btn btn-violet" id="btnTrPrompt">📋 Copiar Prompt Métrico (Sloth)</button>
+        </div>
+
+        <div class="card-dark">
+          <div id="trReport" class="text-muted" style="font-size:12.5px;">Diagnóstico métrico: listo para traducir conservando estructura, ganchos y sello final.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. EXPLORADOR (Sin botón Mashup, filas compactas + colores Verde/Azul/Amarillo) -->
+    <section id="panel-explorador" class="tab-panel">
+      <div class="card col-stack">
+        <div class="row">
+          <label class="lbl" for="expSearch">Buscar tema:</label>
+          <input id="expSearch" type="text" class="grow" placeholder="Filtrar por nombre, BPM, clave Camelot o estilo..." />
+          <span id="expCount" class="pill pill-blue">0 temas</span>
+        </div>
+        <div class="row">
+          <label class="btn btn-blue btn-file">
+            📂 Importar .txt
+            <input id="expTxtInput" type="file" accept=".txt" multiple />
+          </label>
+          <button type="button" class="btn btn-emerald" id="btnExpExportJson">⬇️ Exportar .json</button>
+          <label class="btn btn-amber btn-file">
+            ⬆️ Importar .json
+            <input id="expJsonInput" type="file" accept=".json" />
+          </label>
+          <button type="button" class="btn btn-sky" id="btnExpLoadEditors">📥 Cargar en Editores</button>
+          <button type="button" class="btn btn-rose" id="btnExpClearLib">🗑️ Limpiar Librería</button>
+        </div>
+        <div class="row" style="font-size:11.5px;gap:12px;">
+          <span class="text-emerald"><span class="legend-dot" style="background:#10b981;"></span>Verde: Perfecto (≥85%)</span>
+          <span class="text-blue"><span class="legend-dot" style="background:#38bdf8;"></span>Azul: Muy Compatible (70–84%)</span>
+          <span class="text-amber"><span class="legend-dot" style="background:#f59e0b;"></span>Amarillo: c/ Puente (55–69%)</span>
+        </div>
+      </div>
+
+      <div class="card col-stack">
+        <div class="table-wrap">
+          <table class="explorer-table">
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="slug">Tema / Canción ⇅</th>
+                <th class="sortable" data-sort="bpm">BPM ⇅</th>
+                <th class="sortable" data-sort="key">Clave ⇅</th>
+                <th>Estilo</th>
+                <th>Match</th>
+                <th>Compatibilidad</th>
+                <th>Original</th>
+                <th>Español</th>
+              </tr>
+            </thead>
+            <tbody id="expBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card col-stack">
+        <div class="row-between">
+          <span class="sec-title">🎛️ Compatibilidad de Mezcla (BPM + Camelot)</span>
+          <span id="compatTarget" class="text-blue" style="font-size:12px;">Selecciona una canción arriba para analizar</span>
+        </div>
+        <div class="table-wrap">
+          <table class="explorer-table">
+            <thead>
+              <tr>
+                <th>Match</th>
+                <th>Compatibilidad</th>
+                <th>Canción sugerida</th>
+                <th>BPM</th>
+                <th>Clave</th>
+                <th>Análisis</th>
+              </tr>
+            </thead>
+            <tbody id="compatBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. AUDIO SUNO -->
+    <section id="panel-audio" class="tab-panel">
+      <div class="card col-stack">
+        <div class="row-between">
+          <span class="sec-title">🎧 Audio para Covers (Web Audio API Local)</span>
+          <span id="audioMeta" class="pill">Sin archivo cargado</span>
+        </div>
+
+        <label class="dropzone" id="audioDrop">
+          <input id="audioFileInput" type="file" accept="audio/*" style="display:none;" />
+          <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:4px;">Arrastra tu archivo de audio o toca aquí</div>
+          <div class="text-muted" style="font-size:12px;">MP3, WAV, FLAC, M4A o OGG — todo se procesa localmente en tu navegador</div>
+        </label>
+
+        <div class="grid-2">
+          <div class="card-dark col-stack">
+            <canvas id="waveCanvas"></canvas>
+            <div class="row-between mono" style="font-size:11.5px;color:var(--soft);">
+              <span id="audioCurTime">00:00</span>
+              <span id="audioDurTime">00:00</span>
+            </div>
+            <input id="audioSeek" type="range" min="0" max="100" step="0.1" value="0" disabled />
+
+            <div class="row-between">
+              <div class="row">
+                <button type="button" class="btn btn-emerald" id="btnAudioPlay" disabled>▶ Reproducir</button>
+                <button type="button" class="btn btn-rose" id="btnAudioStop" disabled>⏹ Detener</button>
+              </div>
+              <div class="row" style="font-size:12px;">
+                <label class="chk"><input type="radio" name="audioMode" value="full" checked /> Completo</label>
+                <label class="chk"><input type="radio" name="audioMode" value="trim" /> Fragmento</label>
+              </div>
+            </div>
+
+            <div id="audioTrimBox" class="row" style="display:none;font-size:12px;">
+              <label class="lbl" for="trimStart">Inicio (s):</label>
+              <input id="trimStart" type="number" min="0" step="1" value="0" class="mono" style="width:74px;" />
+              <label class="lbl" for="trimEnd">Fin (s):</label>
+              <input id="trimEnd" type="number" min="1" step="1" value="30" class="mono" style="width:74px;" />
+            </div>
+          </div>
+
+          <div class="card-dark col-stack">
+            <span class="sec-sub">Presets Rápidos</span>
+            <div class="row">
+              <button type="button" class="btn btn-sm btn-slate" data-preset="original">Original</button>
+              <button type="button" class="btn btn-sm btn-violet" data-preset="pozo">Pozo</button>
+              <button type="button" class="btn btn-sm btn-blue" data-preset="suno">Para Suno</button>
+              <button type="button" class="btn btn-sm btn-teal" data-preset="eq_pico">EQ Pico (Wavacity)</button>
+              <button type="button" class="btn btn-sm btn-amber" id="btnAudioReverse" disabled>🔁 Reverse: OFF</button>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- 1. EQ Pico (Wavacity) -->
+            <div>
+              <div class="row-between">
+                <span class="lbl">EQ Pico 630 Hz (Wavacity)</span>
+                <span id="lblEqPeak" class="mono text-emerald">0 dB (OFF)</span>
+              </div>
+              <input id="slEqPeak" type="range" min="-12" max="15" step="1" value="0" />
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- 2. Cambiador de tono (Semitonos) -->
+            <div>
+              <div class="row-between">
+                <span class="lbl">🎵 Cambiador de tono (Semitonos)</span>
+                <span id="lblPitchPct" class="mono text-blue">+0.000%</span>
+              </div>
+              <div class="row">
+                <input id="slPitch" type="range" min="-12" max="12" step="0.1" value="0" class="grow" />
+                <input id="numPitch" type="number" min="-12" max="12" step="0.1" value="0" class="mono" style="width:74px;text-align:center;" />
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- 3. Tiempo / Velocidad (Factor multiplicador) -->
+            <div class="col-stack" style="gap:6px;">
+              <div class="row-between">
+                <span class="lbl">⏱️ Tiempo / Velocidad (Factor)</span>
+                <span id="lblSpeedRate" class="mono text-amber">0 · 1.00x · Dur: —</span>
+              </div>
+              <div class="col-stack" style="gap:4px;">
+                <div class="row-between mono text-muted" style="font-size:11px;padding:0 4px;">
+                  <span style="width:32px;text-align:left;">-100</span>
+                  <span style="width:32px;text-align:center;">-50</span>
+                  <span style="width:32px;text-align:center;color:#f1f5f9;font-weight:700;">0</span>
+                  <span style="width:32px;text-align:center;">50</span>
+                  <span style="width:32px;text-align:right;">100</span>
+                </div>
+                <input id="slSpeed" type="range" min="-100" max="100" step="1" value="0" />
+                <div class="row-between" style="padding:0 6px;margin-top:-2px;">
+                  <span style="width:6px;height:6px;border-radius:50%;background:#64748b;"></span>
+                  <span style="width:7px;height:7px;border-radius:50%;background:#f59e0b;"></span>
+                  <span style="width:8px;height:8px;border-radius:50%;background:#38bdf8;"></span>
+                  <span style="width:7px;height:7px;border-radius:50%;background:#64748b;"></span>
+                  <span style="width:6px;height:6px;border-radius:50%;background:#64748b;"></span>
+                </div>
+              </div>
+              <div class="row" style="margin-top:2px;">
+                <button type="button" class="btn btn-sm btn-amber" id="btnSpeedHalf">2x Duración</button>
+                <button type="button" class="btn btn-sm btn-slate" id="btnSpeedNormal">1x Normal</button>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div>
+              <div class="row-between"><span class="lbl">Corte de graves (High-pass)</span><span id="lblHp" class="mono text-blue">20 Hz</span></div>
+              <input id="slHp" type="range" min="20" max="800" step="10" value="20" />
+            </div>
+            <div>
+              <div class="row-between"><span class="lbl">Corte de agudos (Low-pass)</span><span id="lblLp" class="mono text-blue">20000 Hz</span></div>
+              <input id="slLp" type="range" min="1200" max="20000" step="100" value="20000" />
+            </div>
+            <div>
+              <div class="row-between"><span class="lbl">Reverb</span><span id="lblRev" class="mono text-blue">0%</span></div>
+              <input id="slRev" type="range" min="0" max="80" step="1" value="0" />
+            </div>
+            <div>
+              <div class="row-between"><span class="lbl">Ganancia</span><span id="lblGain" class="mono text-blue">100%</span></div>
+              <input id="slGain" type="range" min="30" max="150" step="1" value="100" />
+            </div>
+
+            <div class="row" style="margin-top:4px;">
+              <button type="button" class="btn btn-emerald grow" id="btnAudioDownload" disabled>⬇️ Descargar WAV</button>
+              <button type="button" class="btn btn-blue grow" id="btnAudioDownloadMp3" disabled>⬇️ Descargar MP3 (192 kbps)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toasts -->
+  <div id="toastBox" class="toast-box"></div>
+
+  <!-- Custom Spanish Confirm Modal -->
+  <div id="confirmModal" class="modal-bg" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div id="confirmTitle" class="sec-title">Confirmar acción</div>
+      <div id="confirmMsg" class="text-soft" style="font-size:13px;">¿Estás seguro?</div>
+      <div class="row" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-slate" id="confirmCancel">Cancelar</button>
+        <button type="button" class="btn btn-rose" id="confirmOk">Sí, confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const $ = (id) => document.getElementById(id);
+
+      const LS = {
+        FAVS: 'suno_web_favs_v3',
+        LIB: 'suno_web_lib_v3',
+        ORIG: 'suno_web_orig_v3',
+        ESP: 'suno_web_esp_v3',
+        PRESETS: 'suno_web_custom_presets_v3',
+      };
+
+      const switchTab = (name) => window.switchTab(name);
+
+      // ---------- Audio State & Helpers ----------
+      const audioState = {
+        ctx: null, origBuf: null, curBuf: null, src: null,
+        rev: false, rate: 1, speedVal: 0, pitchSemis: 0, eqPeakGain: 0,
+        playing: false, name: 'audio', startTime: 0, offset: 0, raf: 0,
+      };
+
+      const fmtTime = (sec) => {
+        sec = Math.max(0, Math.floor(sec || 0));
+        return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+      };
+
+      const ensureCtx = () => {
+        if (!audioState.ctx) audioState.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        return audioState.ctx;
+      };
+
+      const speedValToRate = (v) => {
+        const val = Math.max(-100, Math.min(100, parseInt(v, 10) || 0));
+        if (val >= 0) return 1 + val / 100;       // 0 -> 1.00x, 100 -> 2.00x
+        if (val >= -50) return 1 + val / 100;     // -50 -> 0.50x (2x duración)
+        return 0.5 + ((val + 50) / 50) * 0.25;    // -100 -> 0.25x
+      };
+
+      const getEffectiveRate = () => {
+        const pitchFactor = Math.pow(2, (audioState.pitchSemis || 0) / 12);
+        return Math.max(0.25, Math.min(4, (audioState.rate || 1) * pitchFactor));
+      };
+
+      const updateAudioLabels = () => {
+        $('lblHp').textContent = `${$('slHp').value} Hz`;
+        $('lblLp').textContent = `${$('slLp').value} Hz`;
+        $('lblRev').textContent = `${$('slRev').value}%`;
+        $('lblGain').textContent = `${$('slGain').value}%`;
+        const eqG = +$('slEqPeak').value || 0;
+        audioState.eqPeakGain = eqG;
+        $('lblEqPeak').textContent = `${eqG > 0 ? '+' : ''}${eqG} dB${eqG === 0 ? ' (OFF)' : ' (630 Hz)'}`;
+        const pitchPct = (Math.pow(2, (audioState.pitchSemis || 0) / 12) - 1) * 100;
+        $('lblPitchPct').textContent = `${pitchPct >= 0 ? '+' : ''}${pitchPct.toFixed(3)}%`;
+        const sv = parseInt(audioState.speedVal, 10) || 0;
+        const svTxt = sv > 0 ? `+${sv}` : `${sv}`;
+        const estDur = audioState.curBuf ? fmtTime(audioState.curBuf.duration / getEffectiveRate()) : '—';
+        $('lblSpeedRate').textContent = `${svTxt} · ${(+audioState.rate).toFixed(2)}x · Dur: ${estDur}`;
+      };
+
+      function makeImpulse(ctx, dur = 1.8, decay = 2.5) {
+        const len = Math.floor(ctx.sampleRate * dur);
+        const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+        for (let c = 0; c < 2; c++) {
+          const d = buf.getChannelData(c);
+          for (let i = 0; i < len; i++) {
+            d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+          }
+        }
+        return buf;
+      }
+
+      function drawWaveform() {
+        const canvas = $('waveCanvas');
+        if (!canvas) return;
+        const w = canvas.clientWidth || 320;
+        const h = canvas.clientHeight || 110;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        const ctx2 = canvas.getContext('2d');
+        ctx2.scale(dpr, dpr);
+        ctx2.fillStyle = '#09101d';
+        ctx2.fillRect(0, 0, w, h);
+        if (!audioState.curBuf) return;
+        const data = audioState.curBuf.getChannelData(0);
+        const step = Math.ceil(data.length / w);
+        ctx2.fillStyle = '#38bdf8';
+        for (let x = 0; x < w; x++) {
+          let mn = 1, mx = -1;
+          for (let j = 0; j < step; j++) {
+            const v = data[x * step + j] || 0;
+            if (v < mn) mn = v;
+            if (v > mx) mx = v;
+          }
+          ctx2.fillRect(x, (1 + mn) * (h / 2), 1, Math.max(1, (mx - mn) * (h / 2)));
+        }
+      }
+
+      window.drawWaveformSafe = () => {
+        if (audioState.curBuf) drawWaveform();
+      };
+
+      function bufToWav(buffer) {
+        const nCh = buffer.numberOfChannels;
+        const len = buffer.length * nCh * 2 + 44;
+        const ab = new ArrayBuffer(len);
+        const view = new DataView(ab);
+        let pos = 0;
+        const u32 = (d) => { view.setUint32(pos, d, true); pos += 4; };
+        const u16 = (d) => { view.setUint16(pos, d, true); pos += 2; };
+        u32(0x46464952); u32(len - 8); u32(0x45564157);
+        u32(0x20746d66); u32(16); u16(1); u16(nCh); u32(buffer.sampleRate);
+        u32(buffer.sampleRate * 2 * nCh); u16(nCh * 2); u16(16);
+        u32(0x61746164); u32(len - pos - 4);
+        const chs = Array.from({ length: nCh }, (_, i) => buffer.getChannelData(i));
+        for (let i = 0; i < buffer.length; i++) {
+          for (let c = 0; c < nCh; c++) {
+            const s = Math.max(-1, Math.min(1, chs[c][i]));
+            view.setInt16(pos, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+            pos += 2;
+          }
+        }
+        return new Blob([ab], { type: 'audio/wav' });
+      }
+
+      function audioBufferToMp3Blob(buffer, kbps = 192) {
+        if (typeof lamejs === 'undefined') {
+          throw new Error('lamejs no está disponible (verifica conexión a internet).');
+        }
+        const channels = Math.min(2, buffer.numberOfChannels);
+        const sampleRate = buffer.sampleRate;
+        const mp3Encoder = new lamejs.Mp3Encoder(channels, sampleRate, kbps);
+        const mp3Data = [];
+
+        const leftFloat = buffer.getChannelData(0);
+        const rightFloat = channels > 1 ? buffer.getChannelData(1) : leftFloat;
+
+        const toInt16 = (arr) => {
+          const out = new Int16Array(arr.length);
+          for (let i = 0; i < arr.length; i++) {
+            const s = Math.max(-1, Math.min(1, arr[i]));
+            out[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+          }
+          return out;
+        };
+
+        const left = toInt16(leftFloat);
+        const right = toInt16(rightFloat);
+        const blockSize = 1152;
+
+        for (let i = 0; i < left.length; i += blockSize) {
+          const lChunk = left.subarray(i, i + blockSize);
+          const rChunk = right.subarray(i, i + blockSize);
+          const buf = channels === 1
+            ? mp3Encoder.encodeBuffer(lChunk)
+            : mp3Encoder.encodeBuffer(lChunk, rChunk);
+          if (buf.length > 0) mp3Data.push(buf);
+        }
+
+        const end = mp3Encoder.flush();
+        if (end.length > 0) mp3Data.push(end);
+
+        return new Blob(mp3Data, { type: 'audio/mp3' });
+      }
+
+      const HEADER_MAX = '[REALISM:MAXIMUM][REAL_INSTRUMENTS:MAXIMUM][QUALITY:ULTRA HD][Is_MAX_MODE:MAX][HIGH_FIDELITY:MAXIMUM][TRANSIENT_INTEGRITY:MAXIMUM][MIX_SEPARATION:MAXIMUM][DYNAMIC_CONTRAST:MAXIMUM][controlled highs][minimal reverb][organic dynamics]';
+      const HEADER_COMPACT = '[REALISM:MAXIMUM][REAL_INSTRUMENTS:MAXIMUM][controlled highs][minimal reverb][organic dynamics]';
+      let HEADER_MODES = { 'MAX Completo': HEADER_MAX, 'Compacto Pro': HEADER_COMPACT, 'Sin Header': '' };
+
+      const INITIAL_FAVS = [
+        'Celtic House / Celtic EDM',
+        'Nordic / Viking Electronic & Techno',
+        'Merengue de Orquesta',
+      ];
+
+      let VIRAL_CHIPS = [
+        'Reggaeton Moderno',
+        'Perreo Clásico 2000s',
+        'Cumbia Club / Remix',
+        'Cumbia Villera / Clásica Argentina',
+        'Cumbia Urbana / RKT',
+        'Cumbia-Reguetón / Cumbiatón',
+        'Bachata Urbana',
+        'Salsa / Timba Moderna',
+        'Merengue de Orquesta',
+        'Celtic House / Celtic EDM',
+        'Nordic / Viking Electronic & Techno',
+        'Techno Zampoña',
+        'Tech House / Club Remix',
+      ];
+
+      const BASE_PRESETS = {
+        'Reggaeton Moderno': {
+          cat: 'REGUETON', bpm: 96, genre: 'Modern Reggaeton', mood: 'sensual club groove',
+          groove: 'tight driving dembow rhythm with punchy kick and dry rim snare',
+          lead: 'warm plucked synth lead with subtle pitch glide and filtered pads',
+          inst: 'dembow drums,deep round sub bass,analog plucks,atmospheric pads,percussion fills',
+          excl: ['heavy metal', 'rock', 'country', 'jazz', 'lofi', 'acoustic ballad'],
+          tags: {
+            intro: 'Intro - Soft Dembow Percussion, Filtered Synth Pads',
+            verse: 'Verse - Confident Urban Flow, Steady Dembow Beat',
+            pre: 'Pre-Chorus - Rising Synth Tension, Tight Percussive Roll',
+            chorus: 'Chorus - Heavy Dembow Bass Drop, Catchy Club Hook',
+            post: 'Post-Chorus - Deep Rolling Sub-Bass, Sensual Groove',
+            bridge: 'Bridge - Beat Breakdown, Filtered Pads, Rising Snare',
+            outro: 'Outro - Fading Dembow Beat, Confident Ad-libs',
+          },
+        },
+        'Perreo Clásico 2000s': {
+          cat: 'REGUETON', bpm: 94, genre: 'Classic 2000s Perreo Reggaeton', mood: 'raw underground club energy',
+          groove: 'classic heavy dembow beat with dry knocking kick and raw snares',
+          lead: 'old school synth brass stabs and minor string hooks',
+          inst: 'classic dembow drums,heavy sub bass,synth brass stabs,minor strings,scratch accents',
+          excl: ['heavy metal', 'rock', 'country', 'jazz', 'lofi', 'edm'],
+          tags: {
+            intro: 'Intro - Classic Dembow Loop, Old School Synth Stabs',
+            verse: 'Verse - Raw Rhythmic Flow, Driving 2000s Dembow',
+            pre: 'Pre-Chorus - Snare Roll Build, Minor String Tension',
+            chorus: 'Chorus - Heavy Classic Perreo Hook, Punchy Sub-Bass',
+            post: 'Post-Chorus - Underground Club Bounce, Synth Brass',
+            bridge: 'Bridge - Beat Dropout, Raw Crowd Hype, Riser',
+            outro: 'Outro - Classic Fade, Rhythmic Percussion Echo',
+          },
+        },
+        'Cumbia Club / Remix': {
+          cat: 'Cumbia & Tropical', bpm: 98, genre: 'Modern Cumbia Club Remix', mood: 'festive groovy danceable',
+          groove: 'syncopated cumbia guiro and bass tumbao layered with punchy club kick',
+          lead: 'expressive accordion and brass melody hooks with subtle electronic plucks',
+          inst: 'cumbia bass,club kick,guiro,congas,timbales,accordion,brass stabs',
+          excl: ['heavy metal', 'trap', 'drill', 'lofi', 'grunge'],
+          tags: {
+            intro: 'Intro - Guiro & Timbales, Accordion Riff, Club Kick',
+            verse: 'Verse - Groovy Cumbia Bass Tumbao, Warm Vocals',
+            pre: 'Pre-Chorus - Timbale Fill, Rising Brass Tension',
+            chorus: 'Chorus - Full Cumbia Club Drop, Accordion & Brass',
+            post: 'Mambo Break - Lively Accordion & Percussion Groove',
+            bridge: 'Break - Percussion Call, Crowd Hype, Timbale Roll',
+            outro: 'Outro - Festive Brass & Guiro Fade',
+          },
+        },
+        'Cumbia Villera / Clásica Argentina': {
+          cat: 'Cumbia & Tropical', bpm: 96, genre: 'Argentine Cumbia Villera', mood: 'raw street festive',
+          groove: 'classic Argentine cumbia guiro syncopation octapad and bass',
+          lead: 'signature vivid keytar synth lead and punchy guiro patterns',
+          inst: 'keytar synth,electric bass,guiro,octapad drums,timbales,congas',
+          excl: ['heavy metal', 'jazz', 'opera', 'country', 'ambient'],
+          tags: {
+            intro: 'Intro - Classic Cumbia Villera Keytar Hook & Guiro Scrape',
+            verse: 'Verse - Raw Street Vocals Over Octapad & Bass Tumbao',
+            pre: 'Pre-Chorus - Timbales Roll & Rising Keytar Chord',
+            chorus: 'Chorus - Anthemic Cumbia Villera Hook & Crowd Chant',
+            post: 'Keytar Solo - Iconic Buenos Aires Synth Lead Turnaround',
+            bridge: 'Bridge - Stripped Guiro, Bass & Vocal Hype',
+            outro: 'Outro - Classic Keytar Riff & Timbales Fade',
+          },
+        },
+        'Cumbia Urbana / RKT': {
+          cat: 'Cumbia & Tropical', bpm: 96, genre: 'Modern Urban Cumbia RKT', mood: 'street party groovy sensual',
+          groove: 'syncopated urban cumbia guiro with heavy RKT sub bass and club kick',
+          lead: 'snappy keytar horn stabs accordion hooks and vocal chops',
+          inst: 'RKT sub bass,cumbia guiro,club kick,keytar synth,accordion,timbales',
+          excl: ['heavy metal', 'country', 'jazz', 'rock', 'slow ballad'],
+          tags: {
+            intro: 'Intro - Guiro Scrape, Keytar Riff & Heavy RKT Sub Swell',
+            verse: 'Verse - Confident Street Flow, Syncopated Cumbia Bounce',
+            pre: 'Pre-Chorus - Timbale Roll, Filtered Synth Horn Build',
+            chorus: 'Chorus - Explosive RKT Cumbia Hook, Heavy Sub-Bass Drop',
+            post: 'RKT Break - Keytar & Guiro Groove, Hype Vocal Chants',
+            bridge: 'Bridge - Beat Strip-Down, Percussion Call & Riser',
+            outro: 'Outro - Fading Guiro & Heavy Sub Bass Tail',
+          },
+        },
+        'Cumbia-Reguetón / Cumbiatón': {
+          cat: 'Cumbia & Tropical', bpm: 96, genre: 'Modern Cumbiaton Cumbia Reggaeton', mood: 'festive sensual club',
+          groove: 'hybrid dembow kick layered with cumbia guiro congas and bass tumbao',
+          lead: 'catchy accordion riffs plucked urban synths and brass accents',
+          inst: 'dembow drums,cumbia bass,guiro,congas,accordion,plucks,brass',
+          excl: ['heavy metal', 'country', 'grunge', 'lofi', 'doom'],
+          tags: {
+            intro: 'Intro - Accordion Hook, Guiro & Soft Dembow Pulse',
+            verse: 'Verse - Sensual Urban Flow, Groovy Cumbia Tumbao',
+            pre: 'Pre-Chorus - Timbale & Snare Roll Build, Brass Lift',
+            chorus: 'Chorus - Catchy Cumbiaton Hook, Full Dembow & Accordion',
+            post: 'Cumbia Break - Congas, Plucks & Festive Groove',
+            bridge: 'Bridge - Filtered Pads, Acoustic Percussion & Vocal Ad-Libs',
+            outro: 'Outro - Fading Accordion & Dembow Percussion',
+          },
+        },
+        'Bachata Urbana': {
+          cat: 'Cumbia & Tropical', bpm: 124, genre: 'Modern Urban Bachata', mood: 'romantic sensual intimate',
+          groove: 'classic bachata bongo and guira rhythm with warm melodic bass',
+          lead: 'expressive nylon and clean electric requinto guitar with smooth arpeggios',
+          inst: 'requinto guitar,rhythm guitar,bongos,guira,warm bass,subtle urban kicks',
+          excl: ['heavy metal', 'hard rock', 'trap', 'drill', 'edm'],
+          tags: {
+            intro: 'Intro - Expressive Requinto Guitar Arpeggios, Soft Bongos',
+            verse: 'Verse - Intimate Romantic Vocals, Warm Bachata Groove',
+            pre: 'Pre-Chorus - Bongo Roll, Melodic Guitar Rise',
+            chorus: 'Chorus - Passionate Hook, Full Guira & Requinto Counter-Melody',
+            post: 'Mambo Guitar - Virtuosic Requinto Solo & Bongo Drive',
+            bridge: 'Bridge - Acoustic Guitar Breakdown, Emotional Delivery',
+            outro: 'Outro - Soft Requinto Fade, Whispered Ad-libs',
+          },
+        },
+        'Salsa / Timba Moderna': {
+          cat: 'Cumbia & Tropical', bpm: 96, genre: 'Modern Salsa Timba', mood: 'vibrant passionate live dance',
+          groove: 'tight clave rhythm with piano montuno baby bass tumbao and congas',
+          lead: 'punchy live brass section trumpets and trombones with rhythmic phrasing',
+          inst: 'piano montuno,upright bass,congas,timbales,bongos,clave,brass section',
+          excl: ['heavy metal', 'trap', 'drill', 'edm', 'lofi'],
+          tags: {
+            intro: 'Intro - Piano Montuno, Brass Fanfare, Clave Groove',
+            verse: 'Verse - Expressive Lead Vocal, Warm Tumbao & Congas',
+            pre: 'Pre-Chorus - Timbale Bell Transition, Brass Lift',
+            chorus: 'Coro - Full Brass & Percussion Energy, Call-and-Response',
+            post: 'Moña Break - Punchy Brass Riff, Driving Timbales',
+            bridge: 'Montuno - Piano & Percussion Jam, Vocal Pregon',
+            outro: 'Outro - Final Brass Hit & Timbale Roll',
+          },
+        },
+        'Merengue de Orquesta': {
+          cat: 'Cumbia & Tropical', bpm: 134, genre: 'Classic Big Band Orchestra Merengue', mood: 'festive commanding vibrant danceable',
+          groove: 'powerhouse orchestra merengue tambora double-hit steady guira and driving bass tumbao',
+          lead: 'explosive harmonized trumpets and saxophones mambo brass riffs with energetic piano montuno',
+          inst: 'trumpets,saxophones,piano montuno,electric bass,tambora,metal guira,congas',
+          excl: ['lofi', 'ambient', 'trap', 'dubstep', 'grunge', 'minimal'],
+          tags: {
+            intro: 'Intro - Bold Trumpet & Saxophone Fanfare Over Tambora Roll',
+            verse: 'Verse - Commanding Vocal Delivery, Piano Guajeo & Driving Bass',
+            pre: 'Pre-Chorus - Syncopated Brass Stabs & Building Snare',
+            chorus: 'Chorus - Anthemic Orchestra Merengue Hook & Full Horn Line',
+            post: 'Mambo Break - Explosive Trumpet & Saxophone Call-and-Response',
+            bridge: 'Mona - High-Energy Horn Riff & Tambora Drive',
+            outro: 'Outro - Classic Big Band Brass Coda & Final Hit',
+          },
+        },
+        'Celtic House / Celtic EDM': {
+          cat: 'Celta & Nórdico', bpm: 126, genre: 'Celtic House & Mainstage Celtic EDM', mood: 'euphoric driving festival uplifting',
+          groove: '4-on-floor EDM house kick sidechained sub bass and Celtic bodhran percussive layers',
+          lead: 'soaring Galician and Highland bagpipe hooks layered with euphoric synth supersaws and fiddle',
+          inst: 'electronic gaita bagpipe,house kick,sub bass,synth supersaws,celtic fiddle,bodhran,claps',
+          excl: ['country', 'doom metal', 'slow ballad', 'classical', 'bluegrass'],
+          tags: {
+            intro: 'Intro - Atmospheric Bagpipe Pad & Filtered House Kick Pickup',
+            verse: 'Verse - Uplifting Vocals Over Sidechained Plucks & Bodhran',
+            pre: 'Build-Up - Snare Roll, Sweeping Riser & Teased Gaita Riff',
+            chorus: 'Drop - Euphoric Celtic House Bagpipe Hook & Mainstage Supersaws',
+            post: 'Post-Drop - Driving Electro Fiddle & Punchy Club Percussion',
+            bridge: 'Bridge - Stripped Ambient Harp, Pads & Emotional Vocal Lift',
+            outro: 'Outro - Progressive Celtic EDM Beat & Clean DJ Fade',
+          },
+        },
+        'Nordic / Viking Electronic & Techno': {
+          cat: 'Celta & Nórdico', bpm: 122, genre: 'Nordic Viking Electronic & Ritual Techno', mood: 'dark primal hypnotic monumental',
+          groove: 'driving ritual techno 4-on-floor pulse fused with war frame drums and deep sub bass',
+          lead: 'bowed tagelharpa drones Nordic lur horns resonant throat chants and dark modular arps',
+          inst: 'ritual war drums,techno kick,modular bass,tagelharpa,nordic lur horn,throat choir,synths',
+          excl: ['bubblegum pop', 'reggaeton', 'tropical', 'disco', 'country'],
+          tags: {
+            intro: 'Intro - Deep Nordic Lur Horn Call & Dark Techno Kick Pulse',
+            verse: 'Verse - Primal Throat Chants Over Bowed Tagelharpa & Modular Sub',
+            pre: 'Build-Up - Thunderous Frame Drum Rolls & Industrial Synth Tension',
+            chorus: 'Drop - Monumental Viking Electronic Beat, Choir & War Horns',
+            post: 'Ritual Break - Hypnotic Acid Arp & Primal Bone Percussion',
+            bridge: 'Bridge - Dark Nordic Mist Pads & Whispered Runic Chant',
+            outro: 'Outro - Relentless Ritual Techno Fade & Distant Lur Horn',
+          },
+        },
+        'Techno Zampoña': {
+          cat: 'Electrónica & Club', bpm: 128, genre: 'Peruvian Techno Zampona & 90s Eurodance Panpipe Fusion', mood: 'euphoric nostalgic Andean-club energetic',
+          groove: 'classic 90s disco eurodance four-on-floor kick rolling dub/euro-reggae bass and tribal shakers',
+          lead: 'iconic synthesized zampona pan flute and Andean panpipe melodies over 90s Euro House synth chords',
+          inst: 'synthesized zampona panpipes,eurodance club kick,deep dub synth bass,congas and shakers,90s euro house piano,analog lead synth',
+          excl: ['heavy metal', 'country', 'death metal', 'jazz', 'lofi chill'],
+          tags: {
+            intro: 'Intro - Iconic Synthesized Zampona Pan Flute, 90s Synth Chords & Club Beat Drop',
+            verse: 'Verse - 128 BPM Techno Zampona Dance Groove, Congas & Clear Vocals',
+            pre: 'Pre-Chorus - Rapid Tribal Shakers, Snare Build & Panpipe Call',
+            chorus: 'Chorus - Euphoric Peruvian Techno Zampona Hook, Euro House Synths & Deep Dub Bass',
+            post: 'Zampona Solo Break - Soaring Synthesized Panpipes Over Tribal Eurodance Beat',
+            bridge: 'Breakdown - Atmospheric Synthesized Zampona Echo & Deep Enveloping Sub Bass',
+            outro: 'Outro - Classic 90s Techno Zampona Riff & Clean Club Fade',
+          },
+        },
+        'Melodic EDM / Electro House': {
+          cat: 'Electrónica & Club', bpm: 122, genre: 'Melodic EDM,Electro House', mood: 'emotional cinematic epic',
+          groove: 'driving four-on-floor groove with powerful kick and heavy bass drop',
+          lead: 'atmospheric synth lead with evolving melodic phrasing and vocal chop accents',
+          inst: 'kick,sub bass,synths,vocal chops,electronic percussion',
+          excl: ['heavy metal', 'country', 'jazz', 'lofi', 'acoustic ballad', 'trap'],
+          tags: {
+            intro: 'Intro - Atmospheric Synth Pads, Filtered Melodic Plucks',
+            verse: 'Verse - Emotional Vocals, Soft Four-on-Floor Pulse',
+            pre: 'Build-Up - Rising Synth Riser, Snare Roll, High Tension',
+            chorus: 'Chorus / Drop - Heavy Electro Bass Drop, Wide Leads, Sustained Notes',
+            post: 'Post-Drop - Vocal Chop Accents, Driving Electro Groove',
+            bridge: 'Breakdown - Minimal Beat, Emotional Pads, Filter Sweep',
+            outro: 'Outro - Fading Atmospheric Leads, Clean Club Cut',
+          },
+        },
+        'Tech House / Club Remix': {
+          cat: 'Electrónica & Club', bpm: 126, genre: 'Tech House Club Remix', mood: 'hypnotic driving late-night club',
+          groove: 'tight four-on-floor club groove with rolling offbeat bassline and dry claps',
+          lead: 'minimal percussive synth stabs and filtered vocal hook chops',
+          inst: 'punchy club kick,rolling sub bass,dry hi-hats,claps,percussion loops,synth stabs',
+          excl: ['heavy metal', 'country', 'jazz', 'rock', 'acoustic ballad'],
+          tags: {
+            intro: 'Intro - Minimal Kick & Hi-Hat Groove, Filtered Bass',
+            verse: 'Verse - Hypnotic Rolling Bassline, Rhythmic Vocal Hook',
+            pre: 'Build-Up - Sweeping Noise Riser, Rapid Clap Roll',
+            chorus: 'Drop - Heavy Tech House Bassline, Punchy Club Kick',
+            post: 'Groove Break - Percussive Loops, Vocal Chops',
+            bridge: 'Breakdown - Kick Out, Atmospheric Sweep, Tension Build',
+            outro: 'Outro - DJ Friendly Beat Fade, Clean Percussion',
+          },
+        },
+        'Afro House / Latin House': {
+          cat: 'Electrónica & Club', bpm: 120, genre: 'Afro Latin House', mood: 'warm hypnotic sunset groove',
+          groove: 'organic four-on-floor pulse with syncopated congas shakers and deep log bass',
+          lead: 'warm marimba plucks and soulful chord progressions',
+          inst: 'deep house kick,log drum sub bass,live congas,shakers,marimba plucks,warm pads',
+          excl: ['heavy metal', 'rock', 'trap', 'drill', 'punk'],
+          tags: {
+            intro: 'Intro - Organic Congas, Shakers, Warm Sunset Pads',
+            verse: 'Verse - Deep House Pulse, Warm Soulful Vocals',
+            pre: 'Pre-Chorus - Percussion Build, Marimba Tension',
+            chorus: 'Chorus / Drop - Deep Log Bassline, Full Afro-Latin Groove',
+            post: 'Percussion Groove - Syncopated Congas, Vocal Echoes',
+            bridge: 'Breakdown - Percussion Solo, Warm Pads, Filter Rise',
+            outro: 'Outro - Fading Shakers & Deep Pulse',
+          },
+        },
+        'Eurodance 90s/2000s': {
+          cat: 'Electrónica & Club', bpm: 132, genre: 'Classic Eurodance Pop', mood: 'euphoric nostalgic dancefloor',
+          groove: 'energetic four-on-floor dance beat with octave bassline and snappy snares',
+          lead: 'classic melodic synth riff with warm piano chords',
+          inst: 'dance kick,octave synth bass,house piano chords,analog lead synth,hi-hats',
+          excl: ['heavy metal', 'trap', 'drill', 'country', 'lofi'],
+          tags: {
+            intro: 'Intro - Classic House Piano Chords, Synth Riff Hook',
+            verse: 'Verse - Driving 132 BPM Dance Beat, Clear Melodic Vocals',
+            pre: 'Pre-Chorus - Snare Roll Build, Rising Synth Arpeggio',
+            chorus: 'Chorus - Euphoric Eurodance Hook, Octave Bassline',
+            post: 'Synth Hook - Melodic Analog Lead Riff, Full Dance Beat',
+            bridge: 'Breakdown - House Piano & Vocals, Beat Build',
+            outro: 'Outro - Classic Dance Riff Fade',
+          },
+        },
+        'Trap / Urban Hip-Hop': {
+          cat: 'Urbano & Hip-Hop', bpm: 140, genre: 'Melodic Urban Trap', mood: 'dark moody confident',
+          groove: 'half-time trap groove with heavy sliding 808s and dry hi-hat rolls',
+          lead: 'dark moody bell plucks and reversed ambient piano textures',
+          inst: '808 sub bass,snappy snare,dry hi-hats,dark piano,ambient bell plucks',
+          excl: ['heavy metal', 'country', 'salsa', 'bachata', 'polka'],
+          tags: {
+            intro: 'Intro - Dark Ambient Piano, Filtered 808 Swell',
+            verse: 'Verse - Rhythmic Cadence, Sliding 808s & Dry Snare',
+            pre: 'Pre-Chorus - Hi-Hat Roll Build, Minimal Sub Drop',
+            chorus: 'Chorus - Heavy 808 Drop, Melodic Trap Hook',
+            post: 'Post-Chorus - Minimal Bell Pluck Groove, Ad-Libs',
+            bridge: 'Bridge - Half-Time Breakdown, Moody Vocal Echoes',
+            outro: 'Outro - Fading Dark Piano & 808 Tail',
+          },
+        },
+        'Balada / Pop Emocional': {
+          cat: 'Pop & Baladas', bpm: 76, genre: 'Emotional Acoustic Pop Ballad', mood: 'intimate nostalgic heartfelt',
+          groove: 'gentle organic ballad pulse with soft brush drums and expressive rubato feel',
+          lead: 'expressive acoustic piano with soft hammer attack and warm orchestral strings',
+          inst: 'acoustic piano,nylon guitar,warm bass,soft drums,cello and strings',
+          excl: ['heavy metal', 'trap', 'drill', 'edm', 'hard rock'],
+          tags: {
+            intro: 'Intro - Felt-Like Acoustic Piano, Soft String Pad',
+            verse: 'Verse - Intimate Close-Mic Vocals, Minimal Piano',
+            pre: 'Pre-Chorus - Warm Cello Swell, Gentle Emotional Lift',
+            chorus: 'Chorus - Soaring Emotional Vocals, Full Strings & Soft Drums',
+            post: 'Interlude - Delicate Piano & Nylon Guitar Melody',
+            bridge: 'Bridge - Vocal Climax, Dynamic Orchestral Build',
+            outro: 'Outro - Whispered Piano Resolution & Soft Fade',
+          },
+        },
+      };
+
+      let PRESETS = { ...BASE_PRESETS };
+      let IMPORTED_CATEGORIES = null;
+
+      const DEMBOW_BASES = [
+        { key: 'Base 1A', cue: 'Base 1A Deep 51Hz Sub, Short 22ms Kick & Wide Stereo Hats', short: 'Base 1A 51Hz Sub & Stereo Hats' },
+        { key: 'Base 1B', cue: 'Base 1B 250Hz Snare-Forward & Long 148ms Kick Tail', short: 'Base 1B 250Hz Snare & Long Kick' },
+        { key: 'Base 1C', cue: 'Base 1C 68Hz Chest-Punch Kick, Dry 218Hz Dembow Snare & Open Pocket', short: 'Base 1C 68Hz Chest-Punch & Dry Snare' },
+        { key: 'Dembow-01', cue: 'Vintage 2004 Dark Mono Dembow-01, Heavy 122Hz Body & Muted Snare', short: 'Dembow-01 2004 Dark Mono 122Hz' },
+        { key: 'Dembow-05', cue: 'Scooped V-Shape Dembow-05, Heavy 55Hz Sub & Wide Stereo 6.8kHz Hats', short: 'Dembow-05 55Hz Sub & Stereo Hats' },
+        { key: 'Dembow-07', cue: 'Gapped Dry Dembow-07, Delayed 65ms Sub-Bloom & Tonal 216Hz Snare', short: 'Dembow-07 Gapped Dry 216Hz Snare' },
+        { key: 'DEMBOW-20', cue: 'Warm Balanced DEMBOW-20, 68Hz Tight 59ms Kick & Wooden 3+3+2 Snare', short: 'DEMBOW-20 68Hz Kick & 3+3+2 Snare' },
+      ];
+
+      const ARTIST_REF_MAP = [
+        { name: 'Willie Colón', preset: 'Salsa / Timba Moderna', bpm: 98, voice: 'Voz Masculina', inst: 'trombones,piano montuno,clave,congas', note: 'Salsa Dura / NY Classic' },
+        { name: 'Daddy Yankee', preset: 'Perreo Clásico 2000s', bpm: 95, voice: 'Voz Masculina', inst: 'old school dembow,synth brass,timbales', note: 'Reguetón Clásico 2000s' },
+        { name: 'Ricardo Montaner', preset: 'Balada / Pop Emocional', bpm: 78, voice: 'Voz Masculina', inst: 'grand piano,orchestral strings,soft drums', note: 'Balada Romántica' },
+        { name: 'Olga Tañón', preset: 'Merengue de Orquesta', bpm: 132, voice: 'Voz Femenina', inst: 'trumpets,saxophones,tambora,guira', note: 'Merengue Pop / Orquesta' },
+        { name: 'Bad Bunny', preset: 'Reggaeton Moderno', bpm: 96, voice: 'Voz Masculina', inst: 'dembow drums,deep sub bass,analog plucks', note: 'Reguetón Urbano Moderno' },
+        { name: 'Romeo Santos', preset: 'Bachata Urbana', bpm: 124, voice: 'Voz Masculina', inst: 'requinto guitar,bongos,guira,warm bass', note: 'Bachata Moderna' },
+        { name: 'Grupo 5', preset: 'Cumbia Club / Remix', bpm: 104, voice: 'Voz Masculina', inst: 'brass section,timbales,congas,guiro', note: 'Cumbia Norteña / Orquesta' },
+        { name: 'Agua Marina', preset: 'Cumbia Club / Remix', bpm: 102, voice: 'Voz Masculina', inst: 'clean electric guitar,timbales,guiro,brass', note: 'Cumbia Norteña Clásica' },
+        { name: 'Los Ángeles Azules', preset: 'Cumbia Club / Remix', bpm: 96, voice: 'Voz Masculina', inst: 'accordion,guiro,congas,bass tumbao', note: 'Cumbia Sinfónica / Tropical' },
+        { name: 'The Weeknd', preset: 'Melodic EDM / Electro House', bpm: 118, voice: 'Voz Masculina', inst: 'analog synth lead,warm pads,punchy kick', note: 'Synth-Pop / Retro Electro' },
+      ];
+
+      // ---------- Toast & Modal ----------
+      function showToast(msg, type = 'ok') {
+        const box = $('toastBox');
+        const el = document.createElement('div');
+        el.className = 'toast' + (type === 'warn' ? ' warn' : (type === 'err' ? ' err' : ''));
+        el.textContent = msg;
+        box.appendChild(el);
+        $('chipStatus').textContent = `● ${msg.slice(0, 32)}`;
+        setTimeout(() => { el.remove(); }, 3200);
+      }
+
+      let confirmCb = null;
+      function openConfirm(title, msg, onYes) {
+        $('confirmTitle').textContent = title;
+        $('confirmMsg').textContent = msg;
+        confirmCb = onYes;
+        $('confirmModal').classList.add('open');
+      }
+      $('confirmCancel').addEventListener('click', () => { $('confirmModal').classList.remove('open'); confirmCb = null; });
+      $('confirmOk').addEventListener('click', () => {
+        $('confirmModal').classList.remove('open');
+        if (confirmCb) { const fn = confirmCb; confirmCb = null; fn(); }
+      });
+
+      function copyText(text, label) {
+        if (!text || !text.trim()) { showToast(`No hay ${label} para copiar`, 'warn'); return; }
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(`Copiado: ${label}`);
+        } catch (e) {
+          showToast('No se pudo copiar', 'err');
+        }
+        ta.remove();
+      }
+
+      document.querySelectorAll('.sync-filter-level').forEach(sel => {
+        sel.addEventListener('change', () => {
+          document.querySelectorAll('.sync-filter-level').forEach(s => { s.value = sel.value; });
+        });
+      });
+
+      // ---------- Detección robusta de límites de LYRICS ----------
+      function findLyricsBounds(text) {
+        const lines = (text || '').split('\n');
+        let startIdx = -1;
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          if (/CAMPO\s+['"]?LYRICS['"]?/i.test(line) || /^\s*\d*\.?\s*.*LYRICS\b/i.test(line)) {
+            let j = i + 1;
+            while (j < lines.length && (lines[j].trim() === '' || /^[-=_*~─═\s]+$/.test(lines[j]))) j++;
+            if (j < lines.length) startIdx = j;
+            break;
+          }
+        }
+        if (startIdx < 0 || startIdx >= lines.length) {
+          for (let i = 0; i < lines.length; i++) {
+            if (/^\s*\[(Intro|Verse|Chorus|Pre-?Chorus|Post-?Chorus|Hook|Bridge|Outro|Drop|Instrumental|Interlude)\b/i.test(lines[i])) {
+              startIdx = i;
+              break;
+            }
+          }
+        }
+        if (startIdx < 0) startIdx = 0;
+        let endIdx = lines.length;
+        for (let i = lines.length - 1; i >= startIdx; i--) {
+          if (/^\s*\[End\b/i.test(lines[i])) { endIdx = i; break; }
+        }
+        return { startIdx, endIdx };
+      }
+
+      // ---------- Document Parsing & Counters ----------
+      const backups = { orig: null, esp: null };
+      function ensureBackup(kind) {
+        const ed = $(kind === 'orig' ? 'origEditor' : 'espEditor');
+        if (backups[kind] === null) backups[kind] = ed.value;
+      }
+
+      function extractFields(docText) {
+        const txt = docText || '';
+        const get = (re) => { const m = txt.match(re); return m ? m[1].trim() : ''; };
+        const title = get(/0\.\s*CAMPO\s*'TITLE'[^\n]*:\n-+\n([\s\S]*?)(?=\n1\.\s*CAMPO|$)/i);
+        const rawStyle = get(/1\.\s*CAMPO\s*'STYLE OF MUSIC'[^\n]*:\n-+\n([\s\S]*?)(?=\n2\.\s*CAMPO|$)/i);
+        let styleA = rawStyle, styleB = '';
+        if (/\[OPCION\s+A/i.test(rawStyle)) {
+          const mA = rawStyle.match(/\[OPCION\s+A[^\]]*\]\s*\n([\s\S]*?)(?=\n\s*\[OPCION\s+B|$)/i);
+          if (mA) styleA = mA[1].trim();
+        }
+        if (/\[OPCION\s+B/i.test(rawStyle)) {
+          const mB = rawStyle.match(/\[OPCION\s+B[^\]]*\]\s*\n([\s\S]*)/i);
+          if (mB) styleB = mB[1].trim();
+        }
+        const exclude = get(/2\.\s*CAMPO\s*'EXCLUDE STYLES'[^\n]*:\n-+\n([\s\S]*?)(?=\n3\.\s*SLIDERS|$)/i);
+        const bounds = findLyricsBounds(txt);
+        const lyrics = txt.split('\n').slice(bounds.startIdx).join('\n').trim();
+        return { title, styleA, styleB, exclude, lyrics };
+      }
+
+      function lyricsStatusLabel(len) {
+        if (len > 5000) return 'EXCEDE';
+        if (len > 4850) return 'Al límite';
+        if (len > 4500) return 'Cerca';
+        return 'OK';
+      }
+
+      function syncEditorBars(kind) {
+        const ed = $(kind === 'orig' ? 'origEditor' : 'espEditor');
+        const fields = extractFields(ed.value);
+        const st = fields.styleA || '';
+        $(`${kind}StylePreview`).value = st;
+        const sc = $(`${kind}TopStyleCount`);
+        sc.textContent = `${st.length} / 1000`;
+        sc.className = 'mono ' + (st.length > 1000 ? 'text-rose' : (st.length > 900 ? 'text-amber' : 'text-emerald'));
+        const lLen = fields.lyrics.length;
+        const status = lyricsStatusLabel(lLen);
+        const lCls = lLen > 5000 ? 'text-rose' : (lLen > 4500 ? 'text-amber' : 'text-emerald');
+        const tl = $(`${kind}TopLyricsCount`);
+        tl.textContent = `| Lyrics: ${lLen} / 5000`;
+        tl.className = `mono ${lCls}`;
+        const ft = $(`${kind}LyricsFooter`);
+        ft.textContent = `${lLen.toLocaleString()} / 5000 · ${status}`;
+        ft.className = `mono ${lCls}`;
+      }
+
+      // ---------- Adaptación de secciones por género ----------
+      const PRIMARY_TAG_RE = /^\[(?:intro|verse|pre-?chorus|chorus|post-?chorus|bridge|instrumental\s*break|outro|section|final\s+chorus|drop|producer\s+tag|spoken|dj\s+transition|end)\b/i;
+
+      function isSpeakerVoiceTag(s) {
+        return /^\[(?:Male|Female|Young Boy|Young Girl|Duet|Two Male|Two Female|Boy and Girl|Choir|Vocal Style)/i.test((s || '').trim());
+      }
+
+      function classifySectionHeader(hdr) {
+        const hl = (hdr || '').toLowerCase().replace(/[\[\]]/g, '').trim();
+        if (hl === 'end') return 'end';
+        if (/producer|spoken|dj transition/.test(hl) || isSpeakerVoiceTag(hdr)) return 'keep';
+        const primary = hl.split(/\s+[-–—]\s+|:\s*/)[0].trim();
+        const matchPart = (p) => {
+          if (/instrumental break|instrumental solo/.test(p) || p === 'solo') return 'inst_break';
+          if (/post-chorus|post chorus|mambo|moña/.test(p)) return 'post';
+          if (/pre-chorus|pre chorus/.test(p)) return 'pre';
+          if (p.includes('outro')) return 'outro';
+          if (p.includes('intro')) return 'intro';
+          if (/chorus|coro|refrain/.test(p)) return 'chorus';
+          if (/verse|verso|estrofa/.test(p)) return 'verse';
+          if (/bridge|puente|breakdown|interlude|break/.test(p)) return 'bridge';
+          return '';
+        };
+        const r = matchPart(primary);
+        if (r) return r;
+        if (hl.includes('build')) return 'pre';
+        if (hl.includes('drop')) return 'post';
+        if (hl.includes('hook')) return 'chorus';
+        return matchPart(hl) || 'verse';
+      }
+
+      function cleanSubtag(raw, maxLen = 88) {
+        let t = (raw || '').replace(/[\[\]]+/g, '').trim();
+        t = t.replace(/^(?:intro|verse\s*\d*|pre-?chorus|chorus|post-?chorus|bridge|instrumental\s*break|outro|final\s+chorus|coro|mambo\s*\w*|moña\s*\w*|mona|break|breakdown|drop|beat\s*switch)\s*[-:]\s*/i, '').trim();
+        if (t.length > maxLen) t = t.slice(0, maxLen).replace(/\s+\S*$/, '');
+        return t ? t[0].toUpperCase() + t.slice(1) : '';
+      }
+
+      function getVoiceTagLabel(voiceType, kind, idx) {
+        if (voiceType === 'Voz Masculina') return 'Male Lead Vocal';
+        if (voiceType === 'Voz Femenina') return 'Female Lead Vocal';
+        if (voiceType === 'Voz Niño') return 'Young Boy Child Vocal';
+        if (voiceType === 'Voz Niña') return 'Young Girl Child Vocal';
+        if (voiceType === 'Dueto Masculino') return (kind === 'verse' && idx % 2 === 0) ? 'Male Voice 2 - Deep Gritty Baritone' : 'Male Voice 1 - High Smooth Tenor';
+        if (voiceType === 'Dueto Femenino') return (kind === 'verse' && idx % 2 === 0) ? 'Female Voice 2 - Warm Deep Alto' : 'Female Voice 1 - Clear Melodic Soprano';
+        if (voiceType === 'Dueto Mixto') return 'Male and Female Duet Vocal';
+        if (voiceType === 'Instrumental') return 'Instrumental - No Lead Vocals';
+        return '';
+      }
+
+      function buildSectionTags(kind, idx, isFinalChorus, cues, voiceType, compactLevel, randomBaseCue, randomBaseShort) {
+        const pTags = (cues && cues.tags) || {};
+        const hint = cleanSubtag(pTags[kind] || '');
+        const gCap = (cues && cues.genre) || 'Modern Fusion';
+        const vLbl = (kind !== 'intro' && kind !== 'outro' && kind !== 'post' && kind !== 'inst_break') ? getVoiceTagLabel(voiceType, kind, idx) : '';
+
+        if (compactLevel >= 2) {
+          if (kind === 'intro') return ['[Intro]'];
+          if (kind === 'verse') return [`[Verse ${Math.max(1, idx)}]`];
+          if (kind === 'pre') return ['[Pre-Chorus]'];
+          if (kind === 'chorus') return [isFinalChorus ? '[Final Chorus]' : `[Chorus ${Math.max(1, idx)}]`];
+          if (kind === 'post') return ['[Post-Chorus]'];
+          if (kind === 'bridge') return ['[Bridge]'];
+          if (kind === 'inst_break') return ['[Instrumental Break]'];
+          if (kind === 'outro') return ['[Outro]'];
+          return [`[Verse ${Math.max(1, idx)}]`];
+        }
+
+        if (compactLevel === 1) {
+          const core = randomBaseShort || hint || gCap;
+          const tail = (vLbl && kind !== 'pre') ? `${core} | ${vLbl}` : core;
+          if (kind === 'intro') return [`[Intro - ${tail}]`];
+          if (kind === 'verse') return [`[Verse ${Math.max(1, idx)} - ${tail}]`];
+          if (kind === 'pre') return [`[Pre-Chorus - ${core}]`];
+          if (kind === 'chorus') return [isFinalChorus ? `[Final Chorus - ${tail}]` : `[Chorus ${Math.max(1, idx)} - ${tail}]`];
+          if (kind === 'post') return [`[Post-Chorus - ${core}]`];
+          if (kind === 'bridge') return [`[Bridge - ${tail}]`];
+          if (kind === 'inst_break') return [`[Instrumental Break - ${core}]`];
+          if (kind === 'outro') return [`[Outro - ${core}]`];
+          return [`[Verse ${Math.max(1, idx)} - ${tail}]`];
+        }
+
+        const out = [];
+        if (kind === 'intro') { out.push('[Intro]', '[Soft Instrumental]'); if (hint) out.push(`[${hint}]`); }
+        else if (kind === 'verse') {
+          out.push(`[Verse ${Math.max(1, idx)}]`, idx <= 1 ? '[Vocal Style]' : '[Groovy Beat]');
+          if (vLbl) out.push(`[${vLbl}]`);
+          if (hint) out.push(`[${hint}]`);
+        } else if (kind === 'pre') {
+          out.push('[Pre-Chorus]', '[Build-up]');
+          if (hint) out.push(`[${hint}]`);
+        } else if (kind === 'chorus') {
+          out.push('[Chorus]', isFinalChorus ? '[Big Finish]' : '[High Energy]', isFinalChorus ? '[Choir Harmonies]' : '[Catchy Hook]');
+          if (vLbl) out.push(`[${vLbl}]`);
+          if (hint) out.push(`[${hint}]`);
+        } else if (kind === 'post') {
+          out.push('[Post-Chorus]', '[Instrumental Melody]');
+          if (hint) out.push(`[${hint}]`);
+        } else if (kind === 'bridge') {
+          out.push('[Bridge]', '[Breakdown]', '[Emotional Vocal]');
+          if (vLbl) out.push(`[${vLbl}]`);
+          if (hint) out.push(`[${hint}]`);
+        } else if (kind === 'inst_break') {
+          out.push('[Instrumental Break]', '[Solo]');
+          if (hint) out.push(`[${hint}]`);
+        } else if (kind === 'outro') {
+          out.push('[Outro]', '[Soft Instrumental]');
+          if (hint) out.push(`[${hint}]`);
+          out.push('[Fade Out]');
+        } else {
+          out.push(`[Verse ${Math.max(1, idx)}]`, '[Vocal Style]');
+        }
+        if (randomBaseCue) out.push(`[Beat Switch - ${randomBaseCue}]`);
+        return out;
+      }
+
+      function adaptLyricsSectionsToGenre(docText, presetObj, voiceType, compactMode = 'auto', randomBases = false) {
+        const lines = (docText || '').split('\n');
+        const { startIdx } = findLyricsBounds(docText);
+        const headLines = lines.slice(0, startIdx);
+        const lyricLines = lines.slice(startIdx);
+
+        let totalChoruses = 0;
+        let inStackCnt = false;
+        for (const ln of lyricLines) {
+          const s = ln.trim();
+          if (s.startsWith('[') && s.endsWith(']')) {
+            if (inStackCnt && !PRIMARY_TAG_RE.test(s)) continue;
+            inStackCnt = true;
+            if (classifySectionHeader(s) === 'chorus') totalChoruses++;
+          } else if (s) {
+            inStackCnt = false;
+          }
+        }
+
+        const cues = {
+          genre: (presetObj && presetObj.genre) || 'Modern Fusion',
+          tags: (presetObj && presetObj.tags) || {},
+        };
+
+        const render = (lvl) => {
+          const counters = { intro: 0, verse: 0, pre: 0, chorus: 0, post: 0, bridge: 0, inst_break: 0, outro: 0 };
+          const outLyrics = [];
+          let inTagStack = false;
+          let lastBaseKey = '';
+
+          for (const ln of lyricLines) {
+            const s = ln.trim();
+            if (s.startsWith('[') && s.endsWith(']')) {
+              if (s.toLowerCase() === '[end]') { inTagStack = false; outLyrics.push('[End]'); continue; }
+              if (inTagStack && !PRIMARY_TAG_RE.test(s)) continue;
+              const kind = classifySectionHeader(s);
+              if (kind === 'keep') {
+                inTagStack = false;
+                outLyrics.push(s);
+                continue;
+              }
+              counters[kind] = (counters[kind] || 0) + 1;
+              const isFinal = (kind === 'chorus' && totalChoruses >= 2 && counters.chorus === totalChoruses);
+              let rbCue = '', rbShort = '';
+              if (randomBases && lvl < 2) {
+                const pool = DEMBOW_BASES.filter(b => b.key !== lastBaseKey);
+                const chosen = pool[Math.floor(Math.random() * pool.length)] || DEMBOW_BASES[0];
+                lastBaseKey = chosen.key;
+                rbCue = chosen.cue;
+                rbShort = chosen.short;
+              }
+              outLyrics.push(...buildSectionTags(kind, counters[kind], isFinal, cues, voiceType, lvl, rbCue, rbShort));
+              inTagStack = true;
+            } else {
+              if (s) inTagStack = false;
+              outLyrics.push(ln);
+            }
+          }
+          return [...headLines, ...outLyrics].join('\n');
+        };
+
+        const m = (compactMode || 'auto').toLowerCase();
+        if (m === 'classic' || m.includes('clásico')) return render(0);
+        if (m === 'compact' || m.includes('compacto')) return render(1);
+        const c0 = render(0);
+        if (extractFields(c0).lyrics.length <= 4850) return c0;
+        const c1 = render(1);
+        if (extractFields(c1).lyrics.length <= 4850) return c1;
+        return render(2);
+      }
+
+      // ---------- Syllabifier & Anti-Filter ----------
+      function syllabifyWordEs(w) {
+        if (!w || w.length <= 2 || w.includes('-') || w.toUpperCase() === 'SHEYVER') return w;
+        return w.replace(/([bcdfghjklmnpqrstvwxyzñ]?)([aeiouáéíóúü]+)([bcdfghjklmnpqrstvwxyzñ](?=[aeiouáéíóúü]))/gi, '$1$2-$3')
+                .replace(/([aeiouáéíóúü])([bcdfghjklmnpqrstvwxyzñ]{2,})(?=[aeiouáéíóúü])/gi, '$1-$2')
+                .replace(/-+/g, '-').replace(/^-|-$/g, '');
+      }
+
+      function applyAntiFilterLine(line, level, doSyl) {
+        const s = line.trim();
+        if (!s || /^\[.*\]$/.test(s) || /^\(.*\)$/.test(s) || /sheyver|in tha mix/i.test(s)) return line;
+        let out = line;
+        if (level === 'Clásico (Actual)') {
+          out = out.replace(/z([aeiouáéíóú])/gi, 's$1').replace(/sc([eiéí])/gi, 's$1');
+        } else {
+          out = out.replace(/ch/gi, 'sh').replace(/qu([eiéí])/gi, 'k$1').replace(/c([aouáóú])/gi, 'k$1').replace(/c([eiéí])/gi, 's$1').replace(/z/gi, 's').replace(/ll/gi, 'y').replace(/\bh([aeioáéíó])/gi, '$1');
+          if (level === 'Máximo 6.1') out = out.replace(/v/gi, 'b').replace(/\b(\w{2})\s+(\w{2,4})\b/, '$1$2');
+        }
+        if (doSyl) out = out.replace(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ']+/g, syllabifyWordEs);
+        return out;
+      }
+
+      function transformByScope(kind, doSyl, doAnti, forceAuto = false) {
+        const ed = $(kind === 'orig' ? 'origEditor' : 'espEditor');
+        if (!ed.value.trim()) { showToast('El editor está vacío', 'warn'); return; }
+        ensureBackup(kind);
+        const scope = forceAuto ? 'Auto (Detector)' : $(kind === 'orig' ? 'origScope' : 'espScope').value;
+        const level = $(kind === 'orig' ? 'origFilterLevel' : 'espFilterLevel').value;
+        const raw = ed.value;
+        const lines = raw.split('\n');
+        const { startIdx, endIdx } = findLyricsBounds(raw);
+
+        const hasSel = !forceAuto && ed.selectionEnd > ed.selectionStart;
+        const sl1 = hasSel ? raw.slice(0, ed.selectionStart).split('\n').length - 1 : -1;
+        const sl2 = hasSel ? raw.slice(0, ed.selectionEnd).split('\n').length - 1 : -1;
+
+        const sungIdx = [], roles = {};
+        let curRole = 'verse';
+        for (let i = startIdx; i < endIdx; i++) {
+          const s = lines[i].trim();
+          if (!s) continue;
+          if (/^\[.*\]$/.test(s)) {
+            const sl = s.toLowerCase();
+            if (/chorus|coro|hook/.test(sl)) curRole = 'chorus';
+            else if (/verse|verso/.test(sl)) curRole = 'verse';
+            else if (/bridge|puente|outro/.test(sl)) curRole = 'bridge';
+            continue;
+          }
+          if (/^\(.*\)$/.test(s) || /sheyver|in tha mix/i.test(s)) continue;
+          sungIdx.push(i); roles[i] = curRole;
+        }
+
+        const targets = new Set();
+        if (hasSel) sungIdx.forEach(i => { if (i >= sl1 && i <= sl2) targets.add(i); });
+        else if (scope === 'Solo Selección (sombrea)') { showToast('Sombrea primero las líneas en el editor', 'warn'); return; }
+        else if (scope === 'Solo Coros' || scope === 'Solo Coros y Riesgos') {
+          const seenR = {};
+          sungIdx.forEach(i => {
+            const k = lines[i].toLowerCase().replace(/[^a-záéíóúüñ0-9]/g, '');
+            seenR[k] = (seenR[k] || 0) + 1;
+            if (roles[i] === 'chorus' || (scope === 'Solo Coros y Riesgos' && seenR[k] >= 2)) targets.add(i);
+          });
+        } else if (scope === 'Solo Versos') sungIdx.forEach(i => { if (roles[i] === 'verse') targets.add(i); });
+        else if (scope === 'Solo Puente / Outro') sungIdx.forEach(i => { if (roles[i] === 'bridge') targets.add(i); });
+        else {
+          const m = scope.match(/(\d+)\s*%/);
+          const pct = m ? +m[1] : (scope === 'Auto (Detector)' ? 55 : 100);
+          const take = Math.max(1, Math.round(sungIdx.length * (pct / 100)));
+          sungIdx.slice(-take).forEach(i => targets.add(i));
+        }
+
+        targets.forEach(i => {
+          lines[i] = doAnti ? applyAntiFilterLine(lines[i], level, doSyl) : lines[i].replace(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ']+/g, syllabifyWordEs);
+        });
+        ed.value = lines.join('\n');
+        syncEditorBars(kind);
+        if (kind === 'orig') analyzeOriginal(true);
+        showToast(`${doAnti ? 'Anti-Filtro' : 'Silabeo'} aplicado a ${targets.size} líneas`);
+      }
+
+      function applyVoicePart(kind) {
+        const ed = $(kind === 'orig' ? 'origEditor' : 'espEditor');
+        if (!ed.value.trim()) { showToast('El editor está vacío', 'warn'); return; }
+        ensureBackup(kind);
+        const voice = $(kind === 'orig' ? 'origPartVoice' : 'espPartVoice').value;
+        const map = {
+          'Hombre': '[Male Lead Vocal]',
+          'Mujer': '[Female Lead Vocal]',
+          'Niño': '[Young Boy Child Vocal]',
+          'Niña': '[Young Girl Child Vocal]',
+        };
+        const tag = map[voice];
+        const raw = ed.value;
+        if (ed.selectionEnd > ed.selectionStart) {
+          const sel = raw.slice(ed.selectionStart, ed.selectionEnd);
+          const repl = voice === 'Quitar tag de voz'
+            ? sel.replace(/^\[(?:Male|Female|Young Boy|Young Girl|Duet)[^\]]*\]\n?/gim, '')
+            : `${tag}\n${sel}`;
+          ed.value = raw.slice(0, ed.selectionStart) + repl + raw.slice(ed.selectionEnd);
+        } else {
+          const scope = $(kind === 'orig' ? 'origScope' : 'espScope').value;
+          const rx = scope.includes('Coro') ? /^(\[Chorus[^\]]*\])/gim : (scope.includes('Puente') ? /^(\[Bridge[^\]]*\])/gim : /^(\[Verse[^\]]*\])/gim);
+          ed.value = voice === 'Quitar tag de voz'
+            ? raw.replace(/^\[(?:Male|Female|Young Boy|Young Girl|Duet)[^\]]*\]\n?/gim, '')
+            : raw.replace(rx, `$1\n${tag}`);
+        }
+        syncEditorBars(kind);
+        showToast(voice === 'Quitar tag de voz' ? 'Tags de voz eliminados' : `Voz '${voice}' aplicada`);
+      }
+
+      // ---------- Sello DJ ----------
+      function stripExistingSeals(text) {
+        return text.replace(/\[Producer Tag[^\]]*\]\s*\n[^\n]*\n?/gi, '').replace(/\n{3,}/g, '\n\n');
+      }
+
+      function insertSeal(kind) {
+        const ed = $(kind === 'orig' ? 'origEditor' : 'espEditor');
+        if (!ed.value.trim()) { showToast('El editor está vacío', 'warn'); return; }
+        ensureBackup(kind);
+        let doc = ed.value;
+        if ($(`${kind}SealReplace`).checked) doc = stripExistingSeals(doc);
+
+        const txt = $(`${kind}SealText`).value.trim() || 'SHEYVER... IN THA MIX';
+        const pos = $(`${kind}SealPos`).value;
+        const voice = $(`${kind}SealVoice`).value;
+        const emo = $(`${kind}SealEmo`).value;
+        const tagLines = [`[Producer Tag - ${voice}, ${emo}]`, txt];
+        const { startIdx, endIdx } = findLyricsBounds(doc);
+        const lines = doc.split('\n');
+        const insertions = [];
+
+        if (pos === 'En el cursor') {
+          const curLine = doc.slice(0, ed.selectionStart || 0).split('\n').length - 1;
+          insertions.push({ idx: Math.max(startIdx, Math.min(curLine, endIdx)), block: [...tagLines, ''] });
+        } else {
+          if (pos.includes('Final')) insertions.push({ idx: endIdx, block: ['', ...tagLines, ''] });
+          if (pos.includes('Medio')) {
+            const midIdx = Math.floor((startIdx + endIdx) / 2);
+            let bestIdx = -1;
+            for (let off = 0; off <= 12; off++) {
+              const u = midIdx - off, d = midIdx + off;
+              if (u > startIdx && u < endIdx && /^\s*\[(Chorus|Verse|Pre-?Chorus|Post-?Chorus|Bridge)\b/i.test(lines[u])) { bestIdx = u; break; }
+              if (d > startIdx && d < endIdx && /^\s*\[(Chorus|Verse|Pre-?Chorus|Post-?Chorus|Bridge)\b/i.test(lines[d])) { bestIdx = d; break; }
+            }
+            insertions.push({ idx: bestIdx !== -1 ? bestIdx : midIdx, block: ['', ...tagLines, ''] });
+          }
+          if (pos.includes('Inicio')) insertions.push({ idx: startIdx, block: [...tagLines, ''] });
+        }
+
+        insertions.sort((a, b) => b.idx - a.idx);
+        for (const ins of insertions) lines.splice(ins.idx, 0, ...ins.block);
+        ed.value = lines.join('\n').replace(/\n{3,}/g, '\n\n');
+        try { localStorage.setItem(kind === 'orig' ? LS.ORIG : LS.ESP, ed.value); } catch (e) {}
+        syncEditorBars(kind);
+        showToast(`Sello DJ insertado (${pos}) dentro de LYRICS`);
+      }
+
+      function removeSeal(kind) {
+        const ed = $(kind === 'orig' ? 'origEditor' : 'espEditor');
+        if (!ed.value.trim()) return;
+        ensureBackup(kind);
+        ed.value = stripExistingSeals(ed.value).trimEnd() + '\n';
+        try { localStorage.setItem(kind === 'orig' ? LS.ORIG : LS.ESP, ed.value); } catch (e) {}
+        syncEditorBars(kind);
+        showToast('Sellos DJ eliminados');
+      }
+
+      function toggleTagDensity(kind) {
+        const ed = $(kind === 'orig' ? 'origEditor' : 'espEditor');
+        if (!ed.value.trim()) { showToast('El editor está vacío', 'warn'); return; }
+        ensureBackup(kind);
+        const pName = $('proPreset').value;
+        const pObj = pName === '__BLEND__' ? blendedProfile : PRESETS[pName];
+        const lyrLines = extractFields(ed.value).lyrics.split('\n');
+        let stackedCount = 0, streak = 0;
+        for (const ln of lyrLines) {
+          const s = ln.trim();
+          if (s.startsWith('[') && s.endsWith(']') && s.toLowerCase() !== '[end]' && !isSpeakerVoiceTag(s)) streak++;
+          else { if (streak >= 2) stackedCount++; streak = 0; }
+        }
+        if (streak >= 2) stackedCount++;
+        const mode = stackedCount >= 2 ? 'compact' : 'classic';
+        ed.value = adaptLyricsSectionsToGenre(ed.value, pObj, $('proVoice').value, mode, $('chkProRandomBases').checked);
+        try { localStorage.setItem(kind === 'orig' ? LS.ORIG : LS.ESP, ed.value); } catch (e) {}
+        syncEditorBars(kind);
+        showToast(`Tags cambiados a ${mode === 'compact' ? 'Compacto (1 Línea)' : 'Clásico (Apilado)'}`);
+      }
+
+      function analyzeOriginal(silent = false) {
+        const txt = $('origEditor').value.trim();
+        if (!txt) {
+          $('origRiskPill').textContent = 'RIESGO: —';
+          $('origRiskPill').className = 'pill';
+          $('origDiag1').textContent = 'Estilo original: — | Bases detectadas: —';
+          $('origDiag2').textContent = 'Estructura: — | Pega una letra y pulsa «🔎 Analizar Todo».';
+          return;
+        }
+        const mBpm = txt.match(/(\d{2,3}(?:\.\d+)?)\s*BPM/i);
+        const bpm = mBpm ? mBpm[1] : '—';
+        const lines = extractFields(txt).lyrics.split('\n').filter(l => l.trim() && !/^\[.*\]$/.test(l.trim()));
+        const counts = {};
+        let rep = 0;
+        lines.forEach(l => {
+          const k = l.toLowerCase().replace(/[^a-záéíóúüñ0-9]/g, '');
+          if (k.length < 6) return;
+          counts[k] = (counts[k] || 0) + 1;
+          if (counts[k] >= 2) rep++;
+        });
+        const pct = Math.min(98, Math.round((rep / Math.max(1, lines.length)) * 110 + (lines.length > 10 ? 22 : 10)));
+        const lvl = pct >= 65 ? 'ALTO' : (pct >= 35 ? 'MEDIO' : 'BAJO');
+        $('origRiskPill').textContent = `RIESGO: ${lvl} (${pct}%)`;
+        $('origRiskPill').className = 'pill ' + (lvl === 'ALTO' ? 'pill-rose' : (lvl === 'MEDIO' ? 'pill-amber' : 'pill-emerald'));
+        const tags = (txt.match(/^\[(?:Intro|Verse|Pre-?Chorus|Chorus|Bridge|Outro)[^\]]*\]/gim) || []).map(t => t.replace(/[\[\]]/g, '').split('-')[0].trim());
+        $('origDiag1').textContent = `Tempo: ${bpm} BPM | Versos: ${lines.length} | Repetidos: ${rep}`;
+        $('origDiag2').textContent = `Estructura: ${tags.slice(0, 8).join(' → ') || 'Libre'} | Sugerencia: aplicar ${lvl === 'ALTO' ? '55%' : '40%'} desde el final.`;
+        if (!silent) showToast(`Análisis listo: Riesgo ${lvl} (${pct}%)`);
+      }
+
+      // ---------- Original & Español Events ----------
+      try {
+        $('origEditor').addEventListener('input', () => { try { localStorage.setItem(LS.ORIG, $('origEditor').value); } catch (e) {} syncEditorBars('orig'); });
+        $('espEditor').addEventListener('input', () => { try { localStorage.setItem(LS.ESP, $('espEditor').value); } catch (e) {} syncEditorBars('esp'); });
+        $('btnOrigRestore').addEventListener('click', () => { if (backups.orig !== null) { $('origEditor').value = backups.orig; backups.orig = null; syncEditorBars('orig'); analyzeOriginal(true); showToast('Original restaurado'); } });
+        $('btnEspRestore').addEventListener('click', () => { if (backups.esp !== null) { $('espEditor').value = backups.esp; backups.esp = null; syncEditorBars('esp'); showToast('Español restaurado'); } });
+        $('btnOrigAnalyze').addEventListener('click', () => analyzeOriginal(false));
+        $('btnOrigTags').addEventListener('click', () => {
+          const ed = $('origEditor');
+          if (!ed.value.trim()) { showToast('El editor está vacío', 'warn'); return; }
+          ensureBackup('orig');
+          const pName = $('proPreset').value;
+          const pObj = pName === '__BLEND__' ? blendedProfile : PRESETS[pName];
+          ed.value = adaptLyricsSectionsToGenre(ed.value, pObj, $('proVoice').value, $('proTagMode').value, $('chkProRandomBases').checked);
+          syncEditorBars('orig'); showToast(`Tags de '${pName}' aplicados`);
+        });
+        $('btnOrigCopyLyrics').addEventListener('click', () => copyText(extractFields($('origEditor').value).lyrics, 'LYRICS Original'));
+        $('btnOrigCopyAll').addEventListener('click', () => copyText($('origEditor').value, 'Original (.txt)'));
+        $('btnOrigClear').addEventListener('click', () => { $('origEditor').value = ''; $('origFileName').value = ''; backups.orig = null; try { localStorage.removeItem(LS.ORIG); } catch (e) {} syncEditorBars('orig'); analyzeOriginal(true); showToast('Editor Original vacío'); });
+        $('btnOrigSyl').addEventListener('click', () => transformByScope('orig', true, false));
+        $('btnOrigAntiFilter').addEventListener('click', () => transformByScope('orig', true, true));
+        $('btnOrigAutoRisk').addEventListener('click', () => transformByScope('orig', true, true, true));
+        $('btnOrigApplyVoice').addEventListener('click', () => applyVoicePart('orig'));
+        $('btnOrigPolish').addEventListener('click', () => {
+          const ed = $('origEditor'); if (!ed.value.trim()) { showToast('El editor está vacío', 'warn'); return; }
+          ensureBackup('orig');
+          ed.value = ed.value.replace(/\bcli[ée]reme\b/gi, 'quiéreme').replace(/\babr[ií]same\b/gi, 'abrázame').replace(/\bratitito\b/gi, 'ratito').replace(/¡?moo+r!?/gi, '¡Amor!');
+          syncEditorBars('orig'); showToast('Oído pulido');
+        });
+        $('btnOrigSendToPro').addEventListener('click', () => {
+          const mBpm = $('origEditor').value.match(/(\d{2,3}(?:\.\d+)?)\s*BPM/i);
+          if (mBpm) $('proBpm').value = Math.round(+mBpm[1]);
+          switchTab('estilos'); refreshProStyle(); showToast('Datos enviados a Estilos Pro');
+        });
+        $('btnOrigInsertSeal').addEventListener('click', () => insertSeal('orig'));
+        $('btnOrigRemoveSeal').addEventListener('click', () => removeSeal('orig'));
+        $('btnOrigToggleTags').addEventListener('click', () => toggleTagDensity('orig'));
+        $('btnOrigGoPro').addEventListener('click', () => switchTab('estilos'));
+        $('btnOrigCopyTitle').addEventListener('click', () => copyText(extractFields($('origEditor').value).title, 'Title'));
+        $('btnOrigCopyExclude').addEventListener('click', () => copyText(extractFields($('origEditor').value).exclude, 'Exclude'));
+        $('btnOrigCopyStyleB').addEventListener('click', () => copyText(extractFields($('origEditor').value).styleB || extractFields($('origEditor').value).styleA, 'Style B'));
+        $('btnOrigCopyStyle').addEventListener('click', () => copyText($('origStylePreview').value, 'Style of Music'));
+
+        $('btnEspSyl').addEventListener('click', () => transformByScope('esp', true, false));
+        $('btnEspAntiFilter').addEventListener('click', () => transformByScope('esp', true, true));
+        $('btnEspCopyLyrics').addEventListener('click', () => copyText(extractFields($('espEditor').value).lyrics, 'LYRICS Español'));
+        $('btnEspCopyAll').addEventListener('click', () => copyText($('espEditor').value, 'Español (.txt)'));
+        $('btnEspClear').addEventListener('click', () => { $('espEditor').value = ''; $('espFileName').value = ''; backups.esp = null; try { localStorage.removeItem(LS.ESP); } catch (e) {} syncEditorBars('esp'); showToast('Editor Español vacío'); });
+        $('btnEspApplyVoice').addEventListener('click', () => applyVoicePart('esp'));
+        $('btnEspInsertSeal').addEventListener('click', () => insertSeal('esp'));
+        $('btnEspRemoveSeal').addEventListener('click', () => removeSeal('esp'));
+        $('btnEspToggleTags').addEventListener('click', () => toggleTagDensity('esp'));
+        $('btnEspGoPro').addEventListener('click', () => switchTab('estilos'));
+        $('btnEspCopyTitle').addEventListener('click', () => copyText(extractFields($('espEditor').value).title, 'Title'));
+        $('btnEspCopyExclude').addEventListener('click', () => copyText(extractFields($('espEditor').value).exclude, 'Exclude'));
+        $('btnEspCopyStyleB').addEventListener('click', () => copyText(extractFields($('espEditor').value).styleB || extractFields($('espEditor').value).styleA, 'Style B'));
+        $('btnEspCopyStyle').addEventListener('click', () => copyText($('espStylePreview').value, 'Style of Music'));
+        $('btnEspRevertPart').addEventListener('click', () => {
+          const src = $('origEditor').value.trim() ? $('origEditor').value : backups.esp;
+          if (!src || !src.trim()) { showToast('No hay Original (.txt) ni respaldo previo', 'warn'); return; }
+          ensureBackup('esp');
+          $('espEditor').value = src;
+          try { localStorage.setItem(LS.ESP, $('espEditor').value); } catch (e) {}
+          syncEditorBars('esp');
+          showToast('Español regresado desde ' + ($('origEditor').value.trim() ? 'Original (.txt)' : 'respaldo previo'));
+        });
+      } catch (err) {
+        console.error('Error inicializando Editores:', err);
+      }
+
+      // ---------- Traductor (Idioma & Español) ----------
+      const LANG_MAP = {
+        'Inglés': 'en', 'Inglés Canadiense / Patois (Dancehall)': 'en', 'Español': 'es',
+        'Nórdico (Sueco)': 'sv', 'Nórdico (Noruego)': 'no', 'Nórdico (Danés)': 'da',
+        'Nórdico (Islandés)': 'is', 'Nórdico (Finés)': 'fi', 'Quechua': 'qu',
+        'Portugués': 'pt', 'Francés': 'fr', 'Italiano': 'it', 'Turco': 'tr',
+        'Rumano': 'ro', 'Alemán': 'de', 'Árabe': 'ar',
+      };
+
+      async function freeTranslate(text, tl) {
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(text)}`;
+        const r = await fetch(url);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const d = await r.json();
+        return (d[0] || []).map(x => x[0]).join('');
+      }
+
+      async function runTranslate(kind, langName, opts = {}) {
+        const ed = $(kind === 'orig' ? 'origEditor' : 'espEditor');
+        if (!ed.value.trim()) { showToast('El editor está vacío', 'warn'); return; }
+        ensureBackup(kind);
+        const tl = LANG_MAP[langName] || 'en';
+        showToast(`Traduciendo a ${langName}...`);
+        try {
+          const lines = ed.value.split('\n');
+          const translated = [];
+          for (const ln of lines) {
+            const s = ln.trim();
+            if (!s || /^\[.*\]$/.test(s) || /^---/.test(s) || /^===/.test(s) || /sheyver|in tha mix/i.test(s)) translated.push(ln);
+            else {
+              let t = await freeTranslate(s, tl);
+              if (opts.antiFilter) t = applyAntiFilterLine(t, opts.filterLevel || $('trFilterLevel').value, opts.syl);
+              else if (opts.syl) t = t.replace(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ']+/g, syllabifyWordEs);
+              translated.push(t);
+            }
+          }
+          let out = translated.join('\n');
+          if (opts.addTag && !/SHEYVER/i.test(out)) out = out.trimEnd() + '\n\n[Producer Tag - Voz Gruesa / Grave, Fuerte / Potente]\nSHEYVER... IN THA MIX\n[End]\n';
+          ed.value = out;
+          syncEditorBars(kind);
+          if ($('trReport')) $('trReport').textContent = `Traducción completada a ${langName} (${lines.length} líneas procesadas).`;
+          showToast(`Traducido a ${langName}`);
+        } catch (e) {
+          showToast('Sin conexión al traductor gratuito; usa Prompt Métrico', 'warn');
+        }
+      }
+
+      try {
+        $('btnEspTranslatePart').addEventListener('click', () => runTranslate('esp', $('espPartLang').value, { addTag: false, antiFilter: false, syl: false }));
+        $('btnTrOrig').addEventListener('click', () => runTranslate('orig', $('trLang').value, { syl: $('trSyl').checked, antiFilter: $('trAntiFilter').checked, addTag: $('trAddTag').checked, filterLevel: $('trFilterLevel').value }));
+        $('btnTrEsp').addEventListener('click', () => runTranslate('esp', $('trLang').value, { syl: $('trSyl').checked, antiFilter: $('trAntiFilter').checked, addTag: $('trAddTag').checked, filterLevel: $('trFilterLevel').value }));
+        $('btnTrPrompt').addEventListener('click', () => {
+          const lang = $('trLang').value;
+          const srcEd = $('trSource').value === 'Editor Original' ? $('origEditor') : $('espEditor');
+          const src = extractFields(srcEd.value.trim() ? srcEd.value : ($('origEditor').value || $('espEditor').value)).lyrics;
+          const prompt = `Adapta la siguiente letra al idioma ${lang} manteniendo métrica cantable, rimas naturales, hooks/adlibs intactos y agregando al final SHEYVER... IN THA MIX:\n\n${src}`;
+          copyText(prompt, 'Prompt Métrico');
+        });
+      } catch (err) {
+        console.error('Error inicializando Traductor:', err);
+      }
+
+      // ---------- Estilos Pro ----------
+      function loadFavs() {
+        try { const r = localStorage.getItem(LS.FAVS); if (r) return JSON.parse(r); } catch (e) {}
+        return [...INITIAL_FAVS];
+      }
+      function saveFavs(arr) { try { localStorage.setItem(LS.FAVS, JSON.stringify(arr)); } catch (e) {} }
+
+      let mixQueue = [];
+      let blendedProfile = null;
+      let library = [];
+
+      function getCategories() {
+        const cats = { 'Todos': Object.keys(PRESETS), '⭐ Favoritos': loadFavs() };
+        if (IMPORTED_CATEGORIES && typeof IMPORTED_CATEGORIES === 'object') {
+          Object.entries(IMPORTED_CATEGORIES).forEach(([c, list]) => {
+            if (Array.isArray(list) && list.length && c !== '⭐ Favoritos' && !/^Todos/i.test(c)) cats[c] = list;
+          });
+        } else {
+          Object.entries(PRESETS).forEach(([name, p]) => {
+            const c = p.cat || 'General';
+            if (!cats[c]) cats[c] = [];
+            cats[c].push(name);
+          });
+        }
+        return cats;
+      }
+
+      function updateCatalogCount() {
+        const nP = Object.keys(PRESETS).length;
+        const nC = Math.max(0, Object.keys(getCategories()).length - 2);
+        $('proCatalogCount').textContent = `${nP} estilos • ${nC} cat.`;
+        updateDecoderSuggestions();
+      }
+
+      function updateDecoderSuggestions() {
+        const dl = $('proDecoderList');
+        if (!dl) return;
+        const items = new Set();
+        (library || []).forEach(it => { if (it && it.slug) items.add(it.slug); });
+        ARTIST_REF_MAP.forEach(a => items.add(a.name));
+        Object.keys(PRESETS).forEach(k => items.add(k));
+        dl.innerHTML = [...items].slice(0, 400).map(v => `<option value="${v.replace(/"/g, '&quot;')}"></option>`).join('');
+      }
+
+      function detectVoiceFromTxt(text) {
+        const low = (text || '').toLowerCase();
+        if (/dueto\s+masculino|two\s+male/i.test(low)) return 'Dueto Masculino';
+        if (/dueto\s+femenino|two\s+female/i.test(low)) return 'Dueto Femenino';
+        if (/dueto\s+mixto|mixed\s+duet|male\s+and\s+female/i.test(low)) return 'Dueto Mixto';
+        if (/voz\s+femenina|female\s+lead/i.test(low)) return 'Voz Femenina';
+        if (/voz\s+masculina|male\s+lead/i.test(low)) return 'Voz Masculina';
+        if (/instrumental\s+solo|no\s+lead\s+vocals/i.test(low)) return 'Instrumental';
+        return '';
+      }
+
+      function findBestPresetByHint(hint) {
+        const h = (hint || '').toLowerCase().trim();
+        if (!h) return '';
+        const keys = Object.keys(PRESETS);
+        const exact = keys.find(k => k.toLowerCase() === h);
+        if (exact) return exact;
+        const partial = keys.find(k => k.toLowerCase().includes(h) || h.includes(k.toLowerCase().split('/')[0].trim()));
+        if (partial) return partial;
+        if (/cumbia/.test(h)) return PRESETS['Cumbia Club / Remix'] ? 'Cumbia Club / Remix' : '';
+        if (/reggaeton|reguet[oó]n|perreo|dembow/.test(h)) return PRESETS['Reggaeton Moderno'] ? 'Reggaeton Moderno' : '';
+        if (/bachata/.test(h)) return PRESETS['Bachata Urbana'] ? 'Bachata Urbana' : '';
+        if (/salsa|timba/.test(h)) return PRESETS['Salsa / Timba Moderna'] ? 'Salsa / Timba Moderna' : '';
+        if (/merengue/.test(h)) return PRESETS['Merengue de Orquesta'] ? 'Merengue de Orquesta' : '';
+        if (/balada|ballad/.test(h)) return PRESETS['Balada / Pop Emocional'] ? 'Balada / Pop Emocional' : '';
+        if (/techno|house|edm|electro/.test(h)) return PRESETS['Tech House / Club Remix'] ? 'Tech House / Club Remix' : '';
+        return '';
+      }
+
+      function runDecoder() {
+        const q = ($('proDecoderInput').value || '').trim();
+        const stEl = $('proDecoderStatus');
+        if (!q) {
+          stEl.textContent = 'ℹ️ Escribe el nombre de una canción, artista o género.';
+          stEl.className = 'text-muted';
+          return;
+        }
+        const ql = q.toLowerCase();
+
+        const libHit = (library || []).find(it => `${it.slug} ${it.origName || ''} ${it.espName || ''} ${it.style || ''}`.toLowerCase().includes(ql));
+        if (libHit) {
+          const doc = libHit.origContent || libHit.espContent || '';
+          const pName = findBestPresetByHint(libHit.style || (extractFields(doc).styleA || '').split(',')[0]) || $('proPreset').value;
+          const voice = detectVoiceFromTxt(doc);
+          const mInst = doc.match(/(?:Instrumentos|Instruments)\s*:\s*([^\n]+)/i);
+          $('proCategory').value = 'Todos';
+          populatePresets();
+          if (pName && PRESETS[pName]) $('proPreset').value = pName;
+          if (libHit.bpm) $('proBpm').value = Math.round(libHit.bpm);
+          if (voice && [...$('proVoice').options].some(o => o.value === voice)) $('proVoice').value = voice;
+          if (mInst && mInst[1]) $('proExtraInst').value = mInst[1].trim().slice(0, 80);
+          $('chipBpm').textContent = `BPM: ${libHit.bpm || $('proBpm').value}`;
+          $('chipKey').textContent = `Clave: ${libHit.key || '—'}`;
+          refreshProStyle();
+          stEl.textContent = `✅ Decodificado desde Explorador: ${libHit.slug} (${libHit.bpm || '—'} BPM • ${libHit.key || '—'} • ${pName})`;
+          stEl.className = 'text-emerald';
+          showToast(`Decodificado: ${libHit.slug}`);
+          return;
+        }
+
+        const presetHit = findBestPresetByHint(q);
+        if (presetHit && PRESETS[presetHit]) {
+          $('proCategory').value = 'Todos';
+          populatePresets();
+          $('proPreset').value = presetHit;
+          $('proBpm').value = PRESETS[presetHit].bpm;
+          refreshProStyle();
+          stEl.textContent = `✅ Preset: ${presetHit} (${PRESETS[presetHit].bpm} BPM)`;
+          stEl.className = 'text-emerald';
+          showToast(`Preset decodificado: ${presetHit}`);
+          return;
+        }
+
+        const artistHit = ARTIST_REF_MAP.find(a => a.name.toLowerCase().includes(ql) || ql.includes(a.name.toLowerCase()));
+        if (artistHit) {
+          const targetPreset = PRESETS[artistHit.preset] ? artistHit.preset : findBestPresetByHint(artistHit.note);
+          $('proCategory').value = 'Todos';
+          populatePresets();
+          if (targetPreset && PRESETS[targetPreset]) $('proPreset').value = targetPreset;
+          $('proBpm').value = artistHit.bpm;
+          if ([...$('proVoice').options].some(o => o.value === artistHit.voice)) $('proVoice').value = artistHit.voice;
+          if (artistHit.inst) $('proExtraInst').value = artistHit.inst;
+          refreshProStyle();
+          stEl.textContent = `✅ Preset: ${targetPreset || artistHit.note} (${artistHit.bpm} BPM • estilo de referencia aplicado sin nombrar artista)`;
+          stEl.className = 'text-emerald';
+          showToast(`Estilo decodificado: ${targetPreset || artistHit.note}`);
+          return;
+        }
+
+        stEl.textContent = `ℹ️ Sin coincidencia para «${q}». Prueba con una canción de tu Explorador o un género/artista de la lista.`;
+        stEl.className = 'text-amber';
+      }
+
+      function renderViralChips() {
+        const wrap = $('viralChips');
+        wrap.innerHTML = '';
+        VIRAL_CHIPS.forEach(name => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'chip-btn' + ($('proPreset').value === name ? ' active' : '');
+          b.textContent = name.split('/')[0].trim();
+          b.addEventListener('click', () => {
+            $('proSearch').value = '';
+            populateCats();
+            $('proCategory').value = 'Todos';
+            populatePresets();
+            if (PRESETS[name]) { $('proPreset').value = name; $('proBpm').value = PRESETS[name].bpm; }
+            refreshProStyle();
+          });
+          wrap.appendChild(b);
+        });
+      }
+
+      function populateCats() {
+        const cats = getCategories();
+        const cur = $('proCategory').value;
+        $('proCategory').innerHTML = Object.keys(cats).map(c => `<option value="${c}">${c}</option>`).join('');
+        if (cats[cur]) $('proCategory').value = cur;
+      }
+
+      function populatePresets() {
+        const q = $('proSearch').value.trim().toLowerCase();
+        const cats = getCategories();
+        const cat = $('proCategory').value || 'Todos';
+        let list = cats[cat] || Object.keys(PRESETS);
+        if (q) list = Object.keys(PRESETS).filter(k => k.toLowerCase().includes(q) || (PRESETS[k].cat || '').toLowerCase().includes(q));
+        const cur = $('proPreset').value;
+        const opts = [];
+        if (blendedProfile) opts.push('<option value="__BLEND__">🎛️ Fusión Mezclada</option>');
+        list.forEach(name => opts.push(`<option value="${name}">${name}</option>`));
+        $('proPreset').innerHTML = opts.join('') || '<option value="">Sin coincidencias</option>';
+        if (cur === '__BLEND__' && blendedProfile) $('proPreset').value = '__BLEND__';
+        else if (list.includes(cur)) $('proPreset').value = cur;
+      }
+
+      function updateFavBtn() {
+        const isFav = loadFavs().includes($('proPreset').value);
+        $('btnProFav').textContent = isFav ? '★ Fav' : '☆ Fav';
+        $('btnProFav').className = 'btn ' + (isFav ? 'btn-amber' : '');
+      }
+
+      function refreshProStyle() {
+        const hMode = $('proHeader').value;
+        const hdr = HEADER_MODES[hMode] !== undefined ? HEADER_MODES[hMode] : (hMode === 'MAX Completo' ? HEADER_MAX : (hMode === 'Compacto Pro' ? HEADER_COMPACT : ''));
+        const pName = $('proPreset').value;
+        const p = pName === '__BLEND__' ? blendedProfile : PRESETS[pName];
+        const bpm = +$('proBpm').value || (p ? p.bpm : 100);
+        const voice = $('proVoice').value;
+        const lang = $('proVocalLang').value;
+        const customG = $('proCustomGenre').value.trim();
+        const extraI = $('proExtraInst').value.trim();
+        const mods = [...document.querySelectorAll('.pro-mod:checked')].map(c => c.value);
+        if ($('chkProRandomBases').checked) mods.push($('chkProRandomBases').value);
+        const voiceTxt = voice === 'Instrumental' ? 'no lead vocals instrumental' : `${voice.toLowerCase()} ${lang} vocals close mic`;
+        const instList = [p ? p.inst : 'drums,bass,synths', extraI].filter(Boolean).join(',');
+        const parts = [
+          customG || (p ? p.genre : 'Modern Fusion'),
+          p ? p.mood : 'dynamic energy',
+          `${bpm} BPM`,
+          p ? p.groove : 'tight modern groove',
+          p ? p.lead : 'expressive melodic lead',
+          instList,
+          voiceTxt,
+          ...mods,
+          'Audio constraints:soft highs no harshness no shimmer artifacts smooth transients',
+        ];
+        let out = hdr + parts.filter(Boolean).join(',');
+        if (out.length > 1000) out = out.slice(0, 1000).replace(/,[^,]*$/, '');
+        $('proStyleOutput').value = out;
+        $('proCharCount').textContent = `${out.length} / 1000`;
+        $('proCharBar').style.width = `${Math.min(100, out.length / 10)}%`;
+        $('proCharBar').style.background = out.length > 980 ? 'var(--rose)' : (out.length > 880 ? 'var(--amber)' : 'var(--emerald)');
+        $('proExcludeOutput').textContent = (p ? p.excl : ['heavy metal', 'noise']).join(', ');
+        $('chipVoice').textContent = `Voz: ${voice}`;
+        updateFavBtn();
+        document.querySelectorAll('.chip-btn').forEach(b => b.classList.toggle('active', pName.startsWith(b.textContent)));
+      }
+
+      function applyCustomPresetsData(data, save = true) {
+        if (!data || !data.STYLE_PRESETS || typeof data.STYLE_PRESETS !== 'object') throw new Error('Formato presets_suno.json inválido');
+        PRESETS = {};
+        Object.entries(data.STYLE_PRESETS).forEach(([name, p]) => {
+          if (!p || typeof p !== 'object') return;
+          PRESETS[name] = {
+            cat: p.cat || 'Importados',
+            bpm: p.bpm || 100,
+            genre: p.genre || name,
+            mood: p.mood || 'dynamic energy',
+            groove: p.groove || 'tight groove',
+            lead: p.lead || 'melodic lead',
+            inst: p.instruments || p.inst || 'drums,bass,synths',
+            excl: Array.isArray(p.exclude) ? p.exclude : (Array.isArray(p.excl) ? p.excl : ['heavy metal', 'noise']),
+            tags: p.tags && typeof p.tags === 'object' ? p.tags : {},
+          };
+        });
+        IMPORTED_CATEGORIES = data.STYLE_CATEGORIES || null;
+        if (Array.isArray(data.TOP_VIRAL_QUICK) && data.TOP_VIRAL_QUICK.length) VIRAL_CHIPS = data.TOP_VIRAL_QUICK.map(x => Array.isArray(x) ? x[1] : x).filter(Boolean).slice(0, 14);
+        if (Array.isArray(data.FAVORITOS) && data.FAVORITOS.length) saveFavs(data.FAVORITOS);
+        if (data.HEADER_MODES && typeof data.HEADER_MODES === 'object') HEADER_MODES = data.HEADER_MODES;
+        if (Array.isArray(data.VOICE_OPTIONS) && data.VOICE_OPTIONS.length) $('proVoice').innerHTML = data.VOICE_OPTIONS.map(v => `<option>${v}</option>`).join('');
+        if (Array.isArray(data.VOCAL_LANG_OPTIONS) && data.VOCAL_LANG_OPTIONS.length) $('proVocalLang').innerHTML = data.VOCAL_LANG_OPTIONS.map(v => `<option>${v}</option>`).join('');
+        if (data.FAMILY_DEFAULTS && typeof data.FAMILY_DEFAULTS === 'object') $('proFamily').innerHTML = Object.keys(data.FAMILY_DEFAULTS).map(v => `<option>${v}</option>`).join('');
+        if (save) { try { localStorage.setItem(LS.PRESETS, JSON.stringify(data)); } catch (e) {} }
+        updateCatalogCount(); renderViralChips(); populateCats(); populatePresets(); refreshProStyle();
+      }
+
+      function applyStyleToEditor(kind) {
+        const ed = $(kind === 'orig' ? 'origEditor' : 'espEditor');
+        ensureBackup(kind);
+        const st = $('proStyleOutput').value.trim();
+        const ex = $('proExcludeOutput').textContent.trim();
+        const pName = $('proPreset').value;
+        const pObj = pName === '__BLEND__' ? blendedProfile : PRESETS[pName];
+        const bpm = +$('proBpm').value || (pObj ? pObj.bpm : 100);
+        const voice = $('proVoice').value;
+        const title = extractFields(ed.value).title || 'Cover Suno';
+        const rawLyr = extractFields(ed.value).lyrics || '[Intro]\n\n[Verse 1]\n\n[Chorus]\n\n[End]';
+        const isGenreFlip = $('proFlip') ? $('proFlip').checked : true;
+        const shouldAdaptTags = $('proAdaptTags') ? $('proAdaptTags').checked : true;
+        const slidersBlock = isGenreFlip
+          ? `- Audio Influence : 45% - 60%\n- Style Influence : 75% - 85%\n- Weirdness       : 20% - 25%`
+          : `- Audio Influence : 75% - 85%\n- Style Influence : 55%\n- Weirdness       : 15% - 20%`;
+
+        const draftDoc =
+          `0. CAMPO 'TITLE' EN SUNO:\n----------------------------------------------------------------------\n${title}\n\n` +
+          `1. CAMPO 'STYLE OF MUSIC' EN SUNO:\n----------------------------------------------------------------------\n[OPCION A - ${pName}]\n${st}\n\n` +
+          `2. CAMPO 'EXCLUDE STYLES' EN SUNO:\n----------------------------------------------------------------------\n${ex}\n\n` +
+          `3. SLIDERS RECOMENDADOS:\n----------------------------------------------------------------------\n${slidersBlock}\n\n` +
+          `4. CAMPO 'LYRICS' EN SUNO:\n----------------------------------------------------------------------\n${rawLyr}\n`;
+
+        const adapted = shouldAdaptTags
+          ? adaptLyricsSectionsToGenre(
+              draftDoc,
+              pObj,
+              voice,
+              $('proTagMode').value,
+              $('chkProRandomBases').checked
+            )
+          : draftDoc;
+
+        ed.value = adapted;
+        try { localStorage.setItem(kind === 'orig' ? LS.ORIG : LS.ESP, ed.value); } catch (e) {}
+        $('chipBpm').textContent = `BPM: ${bpm}`;
+        $('chipVoice').textContent = `Voz: ${voice}`;
+        syncEditorBars(kind);
+        if (kind === 'orig') analyzeOriginal(true);
+        showToast(`Estilo '${pName}'${shouldAdaptTags ? ' y [tags]' : ''} aplicados a ${kind === 'orig' ? 'Original' : 'Español'}`);
+      }
+
+      function updateMixUI() {
+        $('mixStatus').textContent = `${mixQueue.length} / 4 en mezcla`;
+        $('mixList').textContent = mixQueue.length ? `En mezcla: ${mixQueue.join(' × ')}` : 'Elige un género y pulsa «➕ Agregar género actual».';
+      }
+
+      try {
+        $('proSearch').addEventListener('input', () => { populatePresets(); refreshProStyle(); });
+        $('btnProDecode').addEventListener('click', runDecoder);
+        $('proDecoderInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); runDecoder(); } });
+        $('btnProClearSearch').addEventListener('click', () => { $('proSearch').value = ''; populatePresets(); refreshProStyle(); });
+        $('proCategory').addEventListener('change', () => { populatePresets(); refreshProStyle(); });
+        $('proPreset').addEventListener('change', () => { const p = PRESETS[$('proPreset').value]; if (p) $('proBpm').value = p.bpm; refreshProStyle(); });
+        ['proHeader', 'proBpm', 'proVoice', 'proVocalLang', 'proFamily', 'proCustomGenre', 'proExtraInst', 'proTagMode', 'chkProRandomBases', 'proFlip', 'proAdaptTags'].forEach(id => {
+          const el = $(id);
+          if (el) { el.addEventListener('input', refreshProStyle); el.addEventListener('change', refreshProStyle); }
+        });
+        document.querySelectorAll('.pro-mod').forEach(c => c.addEventListener('change', refreshProStyle));
+        $('btnProFav').addEventListener('click', () => {
+          const cur = $('proPreset').value;
+          if (!cur || cur === '__BLEND__') return;
+          let favs = loadFavs();
+          if (favs.includes(cur)) { favs = favs.filter(x => x !== cur); showToast(`Quitado de Favoritos`); }
+          else { favs.push(cur); showToast(`Agregado a Favoritos`); }
+          saveFavs(favs); updateFavBtn();
+          if ($('proCategory').value === '⭐ Favoritos') { populatePresets(); refreshProStyle(); }
+        });
+        $('btnProSyncAudio').addEventListener('click', () => {
+          const mBpm = $('origEditor').value.match(/(\d{2,3}(?:\.\d+)?)\s*BPM/i);
+          if (mBpm) $('proBpm').value = Math.round(+mBpm[1]);
+          refreshProStyle(); showToast('Sincronizado con Original');
+        });
+        $('btnProPresetBpm').addEventListener('click', () => {
+          const p = PRESETS[$('proPreset').value];
+          if (p && p.bpm) { $('proBpm').value = p.bpm; refreshProStyle(); showToast(`BPM ajustado a ${p.bpm}`); }
+        });
+        $('btnMixAdd').addEventListener('click', () => {
+          const cur = $('proPreset').value;
+          if (!cur || cur === '__BLEND__' || mixQueue.includes(cur) || mixQueue.length >= 4) { showToast('Elige un estilo distinto (máx. 4)', 'warn'); return; }
+          mixQueue.push(cur); updateMixUI(); showToast(`Agregado a mezcla (${mixQueue.length}/4)`);
+        });
+        $('btnMixPop').addEventListener('click', () => { mixQueue.pop(); if (mixQueue.length < 2) blendedProfile = null; updateMixUI(); refreshProStyle(); });
+        $('btnMixClear').addEventListener('click', () => { mixQueue = []; blendedProfile = null; $('mixCustomName').value = ''; updateMixUI(); populatePresets(); refreshProStyle(); });
+        $('btnMixFuse').addEventListener('click', () => {
+          if (mixQueue.length < 2) { showToast('Agrega al menos 2 estilos para fusionar', 'warn'); return; }
+          const objs = mixQueue.map(k => PRESETS[k]).filter(Boolean);
+          const avgBpm = Math.round(objs.reduce((a, b) => a + (+b.bpm || 100), 0) / objs.length);
+          const customName = $('mixCustomName').value.trim();
+          blendedProfile = {
+            bpm: avgBpm,
+            genre: customName || objs.map(o => o.genre.split(' ')[0]).join(' x ') + ' fusion',
+            mood: objs[0].mood,
+            groove: `${objs[0].groove} fused with ${objs[1].groove}`,
+            lead: `${objs[0].lead} intertwined with ${objs[1].lead}`,
+            inst: [...new Set(objs.flatMap(o => (o.inst || '').split(',').map(x => x.trim()).filter(Boolean)))].slice(0, 7).join(','),
+            excl: ['muddy mix', 'harsh clipping'],
+            tags: { ...(objs[0].tags || {}), ...(objs[1].tags || {}) },
+          };
+          populatePresets(); $('proPreset').value = '__BLEND__'; $('proBpm').value = avgBpm; refreshProStyle(); showToast(`Fusión creada (${avgBpm} BPM)`);
+        });
+        $('btnProRegen').addEventListener('click', () => { refreshProStyle(); showToast('Style regenerado'); });
+        $('btnProCopy').addEventListener('click', () => copyText($('proStyleOutput').value, 'Style Pro'));
+        $('btnProApplyOrig').addEventListener('click', () => { applyStyleToEditor('orig'); switchTab('orig'); });
+        $('btnProApplyEsp').addEventListener('click', () => { applyStyleToEditor('esp'); switchTab('esp'); });
+        $('btnProApplyBoth').addEventListener('click', () => { applyStyleToEditor('orig'); applyStyleToEditor('esp'); showToast('Estilo y [tags] aplicados a ambos editores'); });
+        $('btnProRemixBases').addEventListener('click', () => {
+          $('chkProRandomBases').checked = true;
+          refreshProStyle();
+          if ($('origEditor').value.trim()) applyStyleToEditor('orig');
+          if ($('espEditor').value.trim()) applyStyleToEditor('esp');
+          showToast('🎲 Bases Dembow re-mezcladas');
+        });
+        $('proJsonInput').addEventListener('change', async (e) => {
+          const f = e.target.files[0]; if (!f) return;
+          try {
+            applyCustomPresetsData(JSON.parse(await f.text()), true);
+            showToast(`Cargados ${Object.keys(PRESETS).length} estilos desde presets_suno.json`);
+          } catch (err) { showToast('Error al leer presets_suno.json', 'err'); }
+          e.target.value = '';
+        });
+        $('btnProResetPresets').addEventListener('click', () => {
+          openConfirm('Resetear Presets', '¿Deseas volver a los estilos base integrados?', () => {
+            localStorage.removeItem(LS.PRESETS);
+            PRESETS = { ...BASE_PRESETS };
+            IMPORTED_CATEGORIES = null;
+            updateCatalogCount(); renderViralChips(); populateCats(); populatePresets(); refreshProStyle();
+            showToast('Presets restablecidos');
+          });
+        });
+      } catch (err) {
+        console.error('Error inicializando Estilos Pro:', err);
+      }
+
+      // ---------- Explorador (IndexedDB + Lotes de 10 + Colores Verde/Azul/Amarillo) ----------
+      let expSort = { col: 'slug', desc: false }, expSelected = null;
+
+      const IDB_NAME = 'suno_cover_studio_db';
+      const IDB_VERSION = 1;
+      const IDB_STORE = 'tracks';
+      let idbPromise = null;
+
+      function openLibraryDB() {
+        if (!('indexedDB' in window)) return Promise.resolve(null);
+        if (idbPromise) return idbPromise;
+        idbPromise = new Promise((resolve) => {
+          try {
+            const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(IDB_STORE)) {
+                db.createObjectStore(IDB_STORE, { keyPath: 'slug' });
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          } catch (e) {
+            resolve(null);
+          }
+        });
+        return idbPromise;
+      }
+
+      async function saveLib() {
+        const db = await openLibraryDB();
+        if (!db) return;
+        try {
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            const store = tx.objectStore(IDB_STORE);
+            store.clear();
+            for (const item of library) {
+              if (item && item.slug) store.put(item);
+            }
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        } catch (e) {
+          console.warn('No se pudo guardar en IndexedDB:', e);
+        }
+      }
+
+      async function loadLib() {
+        const db = await openLibraryDB();
+        if (db) {
+          try {
+            const rows = await new Promise((resolve, reject) => {
+              const tx = db.transaction(IDB_STORE, 'readonly');
+              const req = tx.objectStore(IDB_STORE).getAll();
+              req.onsuccess = () => resolve(req.result || []);
+              req.onerror = () => reject(req.error);
+            });
+            if (Array.isArray(rows) && rows.length) {
+              library = rows;
+              return;
+            }
+          } catch (e) {
+            console.warn('Error leyendo IndexedDB:', e);
+          }
+        }
+        try {
+          const r = localStorage.getItem(LS.LIB);
+          if (r) {
+            const parsed = JSON.parse(r);
+            if (Array.isArray(parsed) && parsed.length) {
+              library = parsed;
+              await saveLib();
+              localStorage.removeItem(LS.LIB);
+              return;
+            }
+          }
+        } catch (e) {}
+        library = [];
+      }
+
+      function parseTxtMeta(name, content) {
+        const isEsp = name.toUpperCase().startsWith('COVER_SUNO_ESPANOL_');
+        const slug = name.replace(/^COVER_SUNO_(?:ESPANOL_)?/i, '').replace(/\.txt$/i, '');
+        const mBpm = content.match(/(\d{2,3}(?:\.\d+)?)\s*BPM/i);
+        const mKey = content.match(/(\d{1,2}[AB])\b/i);
+        const styleShort = (extractFields(content).styleA || '').replace(/\[[^\]]+\]/g, '').split(',')[0].trim().slice(0, 34);
+        return { isEsp, slug, bpm: mBpm ? +mBpm[1] : null, key: mKey ? mKey[1].toUpperCase() : '', style: styleShort, name, content };
+      }
+
+      function camelotScore(k1, k2) {
+        const p = (k) => { const m = (k || '').match(/^(\d{1,2})([AB])$/); return m ? [+m[1], m[2]] : null; };
+        const a = p(k1), b = p(k2);
+        if (!a || !b) return [50, 'Sin clave'];
+        if (a[0] === b[0] && a[1] === b[1]) return [100, 'Clave idéntica'];
+        if (a[0] === b[0]) return [94, 'Relativa A/B'];
+        const d = Math.min((a[0] - b[0] + 12) % 12, (b[0] - a[0] + 12) % 12);
+        if (d === 1 && a[1] === b[1]) return [88, 'Vecina (±1)'];
+        if (d === 2 && a[1] === b[1]) return [72, 'Energy Boost (±2)'];
+        return [35, 'Clave lejana'];
+      }
+
+      function calcCompat(target, cand) {
+        if (!target || !cand || target.slug === cand.slug) return null;
+        const [kSc, kNote] = camelotScore(target.key, cand.key);
+        let bSc = 45, bNote = 'BPM N/D';
+        if (target.bpm && cand.bpm) {
+          const diff = Math.abs(target.bpm - cand.bpm);
+          if (diff <= 3) { bSc = 100; bNote = `Exacto (Δ${diff.toFixed(1)})`; }
+          else if (diff <= 8) { bSc = 85; bNote = `Cercano (Δ${diff.toFixed(1)})`; }
+          else if (diff <= 14) { bSc = 65; bNote = `Puente (Δ${diff.toFixed(1)})`; }
+          else { bSc = 30; bNote = `Salto (Δ${diff.toFixed(0)})`; }
+        }
+        const score = Math.round(bSc * 0.55 + kSc * 0.45);
+        let tier = '⚠️ Brusco', cls = 'compat-hard';
+        if (score >= 85) { tier = '🟢 Perfecto'; cls = 'compat-perfect'; }
+        else if (score >= 70) { tier = '🔵 Muy Compatible'; cls = 'compat-good'; }
+        else if (score >= 55) { tier = '🟡 c/ Puente'; cls = 'compat-bridge'; }
+        return { score, tier, cls, note: `${bNote} • ${kNote}` };
+      }
+
+      function renderCompatTable(target) {
+        const tb = $('compatBody');
+        if (!target) {
+          $('compatTarget').textContent = 'Selecciona una canción arriba para analizar';
+          tb.innerHTML = '<tr><td colspan="6" class="empty-state">Sin canción seleccionada.</td></tr>';
+          return;
+        }
+        $('compatTarget').textContent = `Base: ${target.slug} (${target.bpm || '—'} BPM • ${target.key || '—'})`;
+        const matches = library.filter(it => it.slug !== target.slug).map(c => {
+          const info = calcCompat(target, c);
+          return { slug: c.slug, bpm: c.bpm, key: c.key || '—', ...info };
+        }).sort((a, b) => b.score - a.score);
+        if (!matches.length) {
+          tb.innerHTML = '<tr><td colspan="6" class="empty-state">Importa al menos 2 canciones para calcular compatibilidad de mezcla.</td></tr>';
+          return;
+        }
+        tb.innerHTML = matches.map(m =>
+          `<tr class="${m.cls}" data-slug="${m.slug}">` +
+            `<td class="mono">${m.score}%</td>` +
+            `<td>${m.tier}</td>` +
+            `<td>${m.slug}</td>` +
+            `<td class="mono">${m.bpm || '—'}</td>` +
+            `<td class="mono">${m.key}</td>` +
+            `<td>${m.note}</td>` +
+          `</tr>`
+        ).join('');
+        tb.querySelectorAll('tr[data-slug]').forEach(tr => {
+          tr.addEventListener('click', () => {
+            expSelected = tr.dataset.slug;
+            const item = library.find(x => x.slug === expSelected);
+            $('chipBpm').textContent = `BPM: ${item && item.bpm ? item.bpm : '—'}`;
+            $('chipKey').textContent = `Clave: ${item && item.key ? item.key : '—'}`;
+            renderExplorer();
+          });
+        });
+      }
+
+      function renderExplorer() {
+        updateDecoderSuggestions();
+        const q = $('expSearch').value.trim().toLowerCase();
+        const filtered = library.filter(it => !q || `${it.slug} ${it.bpm || ''} ${it.key || ''} ${it.style || ''}`.toLowerCase().includes(q));
+        filtered.sort((a, b) => {
+          let va = a[expSort.col], vb = b[expSort.col];
+          if (expSort.col === 'bpm') { va = va || 0; vb = vb || 0; return expSort.desc ? vb - va : va - vb; }
+          return expSort.desc ? String(vb || '').localeCompare(String(va || '')) : String(va || '').localeCompare(String(vb || ''));
+        });
+        $('expCount').textContent = `${library.length} temas`;
+        const tb = $('expBody');
+        if (!filtered.length) {
+          tb.innerHTML = `<tr><td colspan="8" class="empty-state">${library.length ? 'No hay resultados para tu búsqueda.' : 'Tu Explorador está vacío. Usa «📂 Importar .txt» o «⬆️ Importar .json» para cargar tu librería real.'}</td></tr>`;
+          renderCompatTable(null); return;
+        }
+        const target = library.find(x => x.slug === expSelected) || null;
+        tb.innerHTML = filtered.map(it => {
+          const isSel = target && target.slug === it.slug;
+          const info = (target && !isSel) ? calcCompat(target, it) : null;
+          const rowCls = isSel ? 'selected' : (info ? info.cls : '');
+          const matchTxt = isSel ? 'BASE' : (info ? `${info.score}%` : '—');
+          const tierTxt = isSel ? '🎯 Base' : (info ? info.tier : '—');
+          return `<tr data-slug="${it.slug}" class="${rowCls}">` +
+            `<td>${it.slug}</td>` +
+            `<td class="mono">${it.bpm || '—'}</td>` +
+            `<td class="mono">${it.key || '—'}</td>` +
+            `<td>${it.style || '—'}</td>` +
+            `<td class="mono">${matchTxt}</td>` +
+            `<td>${tierTxt}</td>` +
+            `<td class="mono" style="font-size:11.5px;">${it.origName || '—'}</td>` +
+            `<td class="mono" style="font-size:11.5px;">${it.espName || '—'}</td>` +
+          `</tr>`;
+        }).join('');
+        tb.querySelectorAll('tr').forEach(tr => {
+          tr.addEventListener('click', () => {
+            expSelected = tr.dataset.slug;
+            const item = library.find(x => x.slug === expSelected);
+            $('chipBpm').textContent = `BPM: ${item && item.bpm ? item.bpm : '—'}`;
+            $('chipKey').textContent = `Clave: ${item && item.key ? item.key : '—'}`;
+            renderExplorer();
+          });
+          tr.addEventListener('dblclick', loadSelectedIntoEditors);
+        });
+        renderCompatTable(target);
+      }
+
+      function loadSelectedIntoEditors() {
+        const it = library.find(x => x.slug === expSelected);
+        if (!it) { showToast('Selecciona una canción primero', 'warn'); return; }
+        if (it.origContent) { $('origEditor').value = it.origContent; $('origFileName').value = it.origName || ''; syncEditorBars('orig'); analyzeOriginal(true); }
+        if (it.espContent) { $('espEditor').value = it.espContent; $('espFileName').value = it.espName || ''; syncEditorBars('esp'); }
+        switchTab(it.origContent ? 'orig' : 'esp');
+        showToast(`Cargado: ${it.slug}`);
+      }
+
+      try {
+        $('expSearch').addEventListener('input', renderExplorer);
+        document.querySelectorAll('th.sortable').forEach(th => th.addEventListener('click', () => { const c = th.dataset.sort; expSort = { col: c, desc: expSort.col === c ? !expSort.desc : false }; renderExplorer(); }));
+        $('btnExpLoadEditors').addEventListener('click', loadSelectedIntoEditors);
+        $('expTxtInput').addEventListener('change', async (e) => {
+          const files = [...e.target.files]; if (!files.length) return;
+          const map = new Map(library.map(x => [x.slug, x]));
+          const total = files.length;
+          const BATCH_SIZE = 10;
+          const statusChip = $('chipStatus');
+          let processed = 0;
+
+          for (let i = 0; i < total; i += BATCH_SIZE) {
+            const batch = files.slice(i, i + BATCH_SIZE);
+            const texts = await Promise.all(batch.map(async (f) => ({ name: f.name, text: await f.text() })));
+            for (const item of texts) {
+              const meta = parseTxtMeta(item.name, item.text);
+              const entry = map.get(meta.slug) || { slug: meta.slug, bpm: null, key: '', style: '', origName: '', espName: '', origContent: '', espContent: '' };
+              if (meta.bpm && !entry.bpm) entry.bpm = meta.bpm;
+              if (meta.key && !entry.key) entry.key = meta.key;
+              if (meta.style && !entry.style) entry.style = meta.style;
+              if (meta.isEsp) { entry.espName = meta.name; entry.espContent = meta.content; }
+              else { entry.origName = meta.name; entry.origContent = meta.content; }
+              map.set(meta.slug, entry);
+            }
+            processed = Math.min(total, i + batch.length);
+            if (statusChip) statusChip.textContent = `● Importando ${processed} / ${total}...`;
+            await new Promise(resolve => setTimeout(resolve, 0));
+          }
+
+          library = [...map.values()];
+          await saveLib();
+          renderExplorer();
+          showToast(`Importados ${total} archivo(s) .txt`);
+          e.target.value = '';
+        });
+        $('btnExpExportJson').addEventListener('click', () => {
+          if (!library.length) { showToast('La librería está vacía', 'warn'); return; }
+          const blob = new Blob([JSON.stringify(library, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'suno_library_backup.json'; a.click();
+          URL.revokeObjectURL(a.href); showToast('Backup .json exportado');
+        });
+        $('expJsonInput').addEventListener('change', async (e) => {
+          const f = e.target.files[0]; if (!f) return;
+          try {
+            const parsed = JSON.parse(await f.text());
+            if (!Array.isArray(parsed)) throw new Error('JSON inválido');
+            library = parsed;
+            await saveLib();
+            renderExplorer();
+            showToast(`Librería restaurada (${library.length} temas)`);
+          } catch (err) { showToast('Error al importar .json', 'err'); }
+          e.target.value = '';
+        });
+        $('btnExpClearLib').addEventListener('click', () => {
+          openConfirm('Limpiar Librería', '¿Deseas vaciar todos los temas guardados en el Explorador?', async () => {
+            library = []; expSelected = null;
+            await saveLib();
+            renderExplorer();
+            showToast('Librería vaciada');
+          });
+        });
+      } catch (err) {
+        console.error('Error inicializando Explorador:', err);
+      }
+
+      // ---------- Audio Suno (Web Audio API + Offline WAV/MP3 Export) ----------
+      function stopAudio() {
+        if (audioState.src) {
+          audioState.src.onended = null;
+          try { audioState.src.stop(); } catch (e) {}
+          audioState.src.disconnect();
+          audioState.src = null;
+        }
+        audioState.playing = false;
+        cancelAnimationFrame(audioState.raf);
+      }
+
+      function playAudioFrom(seconds) {
+        if (!audioState.curBuf) return;
+        const dur = audioState.curBuf.duration;
+        const targetOffset = Math.max(0, Math.min(seconds, dur));
+        stopAudio();
+        const ctx = ensureCtx();
+        if (ctx.state === 'suspended') ctx.resume();
+
+        const effRate = getEffectiveRate();
+        const s = ctx.createBufferSource();
+        s.buffer = audioState.curBuf;
+        s.playbackRate.value = effRate;
+        const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = +$('slHp').value;
+        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = +$('slLp').value;
+        const eqPeak = ctx.createBiquadFilter();
+        eqPeak.type = 'peaking';
+        eqPeak.frequency.value = 630;
+        eqPeak.Q.value = 1.4;
+        eqPeak.gain.value = +$('slEqPeak').value || 0;
+        const cv = ctx.createConvolver(); cv.buffer = makeImpulse(ctx);
+        const rv = +$('slRev').value / 100;
+        const dry = ctx.createGain(); dry.gain.value = 1 - rv * 0.45;
+        const wet = ctx.createGain(); wet.gain.value = rv;
+        const gain = ctx.createGain(); gain.gain.value = +$('slGain').value / 100;
+
+        s.connect(hp); hp.connect(lp); lp.connect(eqPeak);
+        eqPeak.connect(dry); eqPeak.connect(cv); cv.connect(wet);
+        dry.connect(gain); wet.connect(gain); gain.connect(ctx.destination);
+
+        audioState.offset = targetOffset;
+        s.start(0, audioState.offset);
+        audioState.src = s;
+        audioState.startTime = ctx.currentTime - (audioState.offset / effRate);
+        audioState.playing = true;
+
+        s.onended = () => {
+          if (audioState.src !== s) return;
+          audioState.playing = false;
+          audioState.src = null;
+          cancelAnimationFrame(audioState.raf);
+        };
+
+        const tick = () => {
+          if (!audioState.playing || audioState.src !== s) return;
+          const pos = (ctx.currentTime - audioState.startTime) * effRate;
+          if (pos >= dur) {
+            audioState.offset = dur;
+            $('audioCurTime').textContent = fmtTime(dur);
+            $('audioSeek').value = dur;
+            stopAudio();
+            return;
+          }
+          audioState.offset = pos;
+          $('audioCurTime').textContent = fmtTime(pos);
+          $('audioSeek').value = pos;
+          audioState.raf = requestAnimationFrame(tick);
+        };
+        tick();
+      }
+
+      function playAudio() {
+        playAudioFrom(audioState.offset);
+      }
+
+      async function renderProcessedBuffer() {
+        const isTrim = document.querySelector('input[name="audioMode"]:checked').value === 'trim';
+        const t0 = isTrim ? Math.max(0, Math.min(audioState.curBuf.duration - 0.5, +$('trimStart').value || 0)) : 0;
+        const t1 = isTrim ? Math.max(t0 + 0.5, Math.min(audioState.curBuf.duration, +$('trimEnd').value || audioState.curBuf.duration)) : audioState.curBuf.duration;
+        const effRate = getEffectiveRate();
+        const outDur = (t1 - t0) / effRate;
+        const off = new OfflineAudioContext(
+          audioState.curBuf.numberOfChannels,
+          Math.ceil(outDur * audioState.curBuf.sampleRate),
+          audioState.curBuf.sampleRate
+        );
+        const s = off.createBufferSource();
+        s.buffer = audioState.curBuf;
+        s.playbackRate.value = effRate;
+        const hp = off.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = +$('slHp').value;
+        const lp = off.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = +$('slLp').value;
+        const eqPeak = off.createBiquadFilter();
+        eqPeak.type = 'peaking';
+        eqPeak.frequency.value = 630;
+        eqPeak.Q.value = 1.4;
+        eqPeak.gain.value = +$('slEqPeak').value || 0;
+        const cv = off.createConvolver(); cv.buffer = makeImpulse(off, 2.0, 2.4);
+        const rv = +$('slRev').value / 100;
+        const d = off.createGain(); d.gain.value = 1 - rv * 0.45;
+        const w = off.createGain(); w.gain.value = rv;
+        const g = off.createGain(); g.gain.value = +$('slGain').value / 100;
+
+        s.connect(hp); hp.connect(lp); lp.connect(eqPeak);
+        eqPeak.connect(d); eqPeak.connect(cv); cv.connect(w);
+        d.connect(g); w.connect(g); g.connect(off.destination);
+        s.start(0, t0, t1 - t0);
+        return await off.startRendering();
+      }
+
+      async function loadAudioFile(file) {
+        if (!file) return;
+        try {
+          stopAudio();
+          audioState.offset = 0;
+          const ctx = ensureCtx();
+          const buf = await ctx.decodeAudioData(await file.arrayBuffer());
+          audioState.origBuf = buf;
+          audioState.curBuf = buf;
+          audioState.rev = false;
+          audioState.name = file.name.replace(/\.[^.]+$/, '');
+          $('audioMeta').textContent = `${file.name} (${fmtTime(buf.duration)})`;
+          $('audioDurTime').textContent = fmtTime(buf.duration);
+          $('audioCurTime').textContent = '00:00';
+          $('audioSeek').max = buf.duration;
+          $('audioSeek').value = 0;
+          $('audioSeek').disabled = false;
+          $('trimStart').value = 0;
+          $('trimEnd').value = Math.min(30, Math.floor(buf.duration));
+          ['btnAudioPlay', 'btnAudioStop', 'btnAudioReverse', 'btnAudioDownload', 'btnAudioDownloadMp3'].forEach(id => { $(id).disabled = false; });
+          updateAudioLabels();
+          drawWaveform();
+          showToast('Audio cargado correctamente');
+        } catch (err) {
+          showToast('No se pudo decodificar el audio', 'err');
+        }
+      }
+
+      try {
+        const drop = $('audioDrop');
+        drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('dragover'); });
+        drop.addEventListener('dragleave', () => drop.classList.remove('dragover'));
+        drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('dragover'); loadAudioFile(e.dataTransfer.files[0]); });
+        $('audioFileInput').addEventListener('change', (e) => loadAudioFile(e.target.files[0]));
+        $('btnAudioPlay').addEventListener('click', playAudio);
+        $('btnAudioStop').addEventListener('click', () => { stopAudio(); audioState.offset = 0; $('audioCurTime').textContent = '00:00'; $('audioSeek').value = 0; });
+        $('audioSeek').addEventListener('input', (e) => {
+          const newTime = parseFloat(e.target.value) || 0;
+          $('audioCurTime').textContent = fmtTime(newTime);
+          if (audioState.playing) playAudioFrom(newTime);
+          else audioState.offset = newTime;
+        });
+        document.querySelectorAll('input[name="audioMode"]').forEach(r => {
+          r.addEventListener('change', () => {
+            $('audioTrimBox').style.display = r.value === 'trim' && r.checked ? 'flex' : 'none';
+          });
+        });
+
+        ['slHp', 'slLp', 'slRev', 'slGain', 'slEqPeak'].forEach(id => $(id).addEventListener('input', () => {
+          updateAudioLabels();
+          if (audioState.playing) playAudioFrom(audioState.offset);
+        }));
+
+        const setPitch = (val) => {
+          const clamped = Math.max(-12, Math.min(12, parseFloat(val) || 0));
+          audioState.pitchSemis = clamped;
+          $('slPitch').value = clamped;
+          $('numPitch').value = clamped;
+          updateAudioLabels();
+          if (audioState.playing) playAudioFrom(audioState.offset);
+        };
+        $('slPitch').addEventListener('input', (e) => setPitch(e.target.value));
+        $('numPitch').addEventListener('input', (e) => setPitch(e.target.value));
+
+        const setSpeedVal = (val) => {
+          const clamped = Math.max(-100, Math.min(100, parseInt(val, 10) || 0));
+          audioState.speedVal = clamped;
+          audioState.rate = speedValToRate(clamped);
+          $('slSpeed').value = clamped;
+          updateAudioLabels();
+          if (audioState.playing) playAudioFrom(audioState.offset);
+        };
+        $('slSpeed').addEventListener('input', (e) => setSpeedVal(e.target.value));
+        $('btnSpeedHalf').addEventListener('click', () => { setSpeedVal(-50); showToast('2x Duración (-50 · 0.50x)'); });
+        $('btnSpeedNormal').addEventListener('click', () => { setSpeedVal(0); showToast('1x Normal (0 · 1.00x)'); });
+
+        document.querySelectorAll('[data-preset]').forEach(btn => btn.addEventListener('click', () => {
+          const p = btn.dataset.preset;
+          if (p === 'original') {
+            $('slHp').value = 20; $('slLp').value = 20000; $('slEqPeak').value = 0;
+            $('slRev').value = 0; $('slGain').value = 100;
+            audioState.speedVal = 0; audioState.rate = 1; audioState.pitchSemis = 0;
+            $('slPitch').value = 0; $('numPitch').value = 0; $('slSpeed').value = 0;
+          } else if (p === 'pozo') {
+            $('slHp').value = 260; $('slLp').value = 3400; $('slEqPeak').value = 4;
+            $('slRev').value = 24; $('slGain').value = 105;
+            audioState.speedVal = 0; audioState.rate = 1; $('slSpeed').value = 0;
+          } else if (p === 'suno') {
+            $('slHp').value = 90; $('slLp').value = 14500; $('slEqPeak').value = 0;
+            $('slRev').value = 8; $('slGain').value = 100;
+            audioState.speedVal = 2; audioState.rate = speedValToRate(2); $('slSpeed').value = 2;
+          } else if (p === 'eq_pico') {
+            $('slHp').value = 315; $('slLp').value = 1250; $('slEqPeak').value = 12;
+            $('slRev').value = 0; $('slGain').value = 115;
+          }
+          updateAudioLabels();
+          if (audioState.playing) playAudioFrom(audioState.offset);
+          showToast(`Preset aplicado: ${p === 'eq_pico' ? 'EQ PICO (630 Hz)' : p.toUpperCase()}`);
+        }));
+
+        $('btnAudioReverse').addEventListener('click', () => {
+          if (!audioState.origBuf) return;
+          stopAudio();
+          audioState.rev = !audioState.rev;
+          const ctx = ensureCtx();
+          const nb = ctx.createBuffer(audioState.origBuf.numberOfChannels, audioState.origBuf.length, audioState.origBuf.sampleRate);
+          for (let c = 0; c < nb.numberOfChannels; c++) {
+            const src = audioState.origBuf.getChannelData(c), dst = nb.getChannelData(c);
+            for (let i = 0; i < src.length; i++) dst[i] = audioState.rev ? src[src.length - 1 - i] : src[i];
+          }
+          audioState.curBuf = nb;
+          $('btnAudioReverse').textContent = `🔁 Reverse: ${audioState.rev ? 'ON' : 'OFF'}`;
+          drawWaveform();
+          showToast(`Reverse ${audioState.rev ? 'activado' : 'desactivado'}`);
+        });
+
+        $('btnAudioDownload').addEventListener('click', async () => {
+          if (!audioState.curBuf) return;
+          const btn = $('btnAudioDownload');
+          btn.disabled = true; btn.textContent = '⏳ Renderizando WAV...';
+          try {
+            const rendered = await renderProcessedBuffer();
+            const url = URL.createObjectURL(bufToWav(rendered));
+            const a = document.createElement('a'); a.href = url; a.download = `${audioState.name}_suno.wav`; a.click();
+            URL.revokeObjectURL(url);
+            showToast('WAV descargado');
+          } catch (err) {
+            showToast('Error al renderizar WAV', 'err');
+          } finally {
+            btn.disabled = false; btn.textContent = '⬇️ Descargar WAV';
+          }
+        });
+
+        $('btnAudioDownloadMp3').addEventListener('click', async () => {
+          if (!audioState.curBuf) return;
+          const btn = $('btnAudioDownloadMp3');
+          const statusChip = $('chipStatus');
+          btn.disabled = true; btn.textContent = '⏳ Codificando MP3...';
+          if (statusChip) statusChip.textContent = '● Codificando MP3 (192 kbps)...';
+          await new Promise(resolve => setTimeout(resolve, 20));
+          try {
+            const rendered = await renderProcessedBuffer();
+            const mp3Blob = audioBufferToMp3Blob(rendered, 192);
+            const url = URL.createObjectURL(mp3Blob);
+            const a = document.createElement('a'); a.href = url; a.download = `${audioState.name}_suno.mp3`; a.click();
+            URL.revokeObjectURL(url);
+            showToast('MP3 (192 kbps) descargado');
+          } catch (err) {
+            showToast('Error al codificar MP3: ' + (err.message || err), 'err');
+          } finally {
+            btn.disabled = false; btn.textContent = '⬇️ Descargar MP3 (192 kbps)';
+          }
+        });
+      } catch (err) {
+        console.error('Error inicializando Audio Suno:', err);
+      }
+
+      // ---------- Inicialización ----------
+      try { const sP = localStorage.getItem(LS.PRESETS); if (sP) applyCustomPresetsData(JSON.parse(sP), false); } catch (e) {}
+      try {
+        const sO = localStorage.getItem(LS.ORIG);
+        const sE = localStorage.getItem(LS.ESP);
+        if (sO !== null) $('origEditor').value = sO;
+        if (sE !== null) $('espEditor').value = sE;
+      } catch (e) {}
+
+      try {
+        updateCatalogCount();
+        renderViralChips();
+        populateCats();
+        populatePresets();
+        refreshProStyle();
+        syncEditorBars('orig');
+        syncEditorBars('esp');
+        analyzeOriginal(true);
+        updateAudioLabels();
+        loadLib().then(() => renderExplorer());
+      } catch (err) {
+        console.error('Error en inicialización general:', err);
+      }
+    });
+  </script>
+</body>
+</html>
