@@ -190,6 +190,118 @@
       padding: 12px;
       font-size: 13px;
     }
+    /* Resaltado de colores de riesgo y sintaxis (idéntico a Suno Cover Studio Desktop) */
+    .hl-editor-wrap {
+      position: relative;
+      width: 100%;
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .hl-editor-wrap:focus-within {
+      border-color: var(--blue);
+    }
+    .hl-backdrop {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 100%;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.48;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+      word-break: break-word;
+      overflow: hidden;
+      pointer-events: none;
+      color: var(--text);
+      box-sizing: border-box;
+      tab-size: 4;
+      z-index: 1;
+    }
+    .hl-backdrop .hl-line {
+      display: block;
+      min-height: 1.48em;
+      border-radius: 2px;
+    }
+    .hl-backdrop .hl-risk-high { background: #3b121e; color: #fda4af; }
+    .hl-backdrop .hl-risk-med  { background: #2d210b; color: #fde68a; }
+    .hl-backdrop .hl-risk-safe { color: #6ee7b7; }
+    .hl-backdrop .hl-sec-hdr   { color: #10b981; font-weight: 700; }
+    .hl-backdrop .hl-divider   { color: #475569; }
+    .hl-backdrop .hl-suno-tag  { color: #38bdf8; font-weight: 700; }
+    .hl-backdrop .hl-sub-tag   { color: #a78bfa; }
+    .hl-backdrop .hl-prod-tag  { color: #c084fc; font-weight: 700; }
+    .hl-backdrop .hl-paren     { color: #94a3b8; font-style: italic; }
+    .hl-backdrop .hl-todo      { color: #f59e0b; font-weight: 700; }
+    .hl-editor-wrap textarea.editor {
+      position: relative;
+      z-index: 2;
+      display: block;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      caret-color: #38bdf8;
+      overflow-wrap: break-word;
+      word-break: break-word;
+      tab-size: 4;
+    }
+    .hl-editor-wrap textarea.editor::selection {
+      background: rgba(29, 78, 216, 0.55);
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+    .hl-editor-wrap textarea.editor::placeholder {
+      color: var(--muted);
+      -webkit-text-fill-color: var(--muted);
+    }
+    .hl-editor-wrap.hl-plain .hl-backdrop {
+      display: none;
+    }
+    .hl-editor-wrap.hl-plain textarea.editor {
+      background: var(--input);
+      color: var(--text);
+      -webkit-text-fill-color: var(--text);
+    }
+    /* Pestañas rápidas de filtro por idioma en el Explorador */
+    .exp-lang-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 6px;
+      flex-wrap: wrap;
+    }
+    .exp-lang-lbl {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .exp-lang-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+      white-space: nowrap;
+    }
+    .exp-lang-tab:hover { background: var(--card-alt); color: #fff; }
+    .exp-lang-tab.active-all    { background: #2563eb; color: #fff; }
+    .exp-lang-tab.active-latino { background: #059669; color: #fff; }
+    .exp-lang-tab.active-otros  { background: #7c3aed; color: #fff; }
     label.chk {
       display: inline-flex;
       align-items: center;
@@ -521,8 +633,12 @@
           <div class="row">
             <span class="sec-sub">ANALIZADOR INTEGRAL</span>
             <span id="origRiskPill" class="pill">RIESGO: —</span>
+            <span style="font-size:11px;color:#fda4af;">● Rojo: Alto</span>
+            <span style="font-size:11px;color:#fde68a;">● Amarillo: Medio</span>
+            <span style="font-size:11px;color:#6ee7b7;">● Verde: Seguro</span>
           </div>
           <div class="row">
+            <label class="chk" title="Activa o desactiva el resaltado visual de riesgo (rojo/amarillo/verde) y etiquetas Suno"><input type="checkbox" id="chkOrigColors" checked /> 🎨 Colores</label>
             <button type="button" class="btn btn-sm btn-sky" id="btnOrigPolish">🩺 Pulir Oído</button>
             <button type="button" class="btn btn-sm btn-emerald" id="btnOrigSendToPro">➡️ Enviar a Estilos Pro</button>
           </div>
@@ -595,7 +711,10 @@
       </div>
 
       <div class="card col-stack">
-        <textarea id="origEditor" class="editor mono" spellcheck="false" placeholder="Pega aquí tu archivo COVER_SUNO_*.txt o tu letra..."></textarea>
+        <div class="hl-editor-wrap" id="origEditorWrap">
+          <div class="hl-backdrop mono" id="origBackdrop" aria-hidden="true"></div>
+          <textarea id="origEditor" class="editor mono" spellcheck="false" placeholder="Pega aquí tu archivo COVER_SUNO_*.txt o tu letra..."></textarea>
+        </div>
         <div class="row-between" style="font-size:12px;">
           <span class="text-muted">📝 Campo LYRICS para Suno (límite máx. 5,000 caracteres):</span>
           <span id="origLyricsFooter" class="mono text-emerald" style="font-weight:700;">0 / 5000 · OK</span>
@@ -745,7 +864,10 @@
       </div>
 
       <div class="card col-stack">
-        <textarea id="espEditor" class="editor mono" spellcheck="false" placeholder="Pega aquí tu archivo COVER_SUNO_ESPANOL_*.txt o tu letra..."></textarea>
+        <div class="hl-editor-wrap" id="espEditorWrap">
+          <div class="hl-backdrop mono" id="espBackdrop" aria-hidden="true"></div>
+          <textarea id="espEditor" class="editor mono" spellcheck="false" placeholder="Pega aquí tu archivo COVER_SUNO_ESPANOL_*.txt o tu letra..."></textarea>
+        </div>
         <div class="row-between" style="font-size:12px;">
           <span class="text-muted">📝 Campo LYRICS para Suno (límite máx. 5,000 caracteres):</span>
           <span id="espLyricsFooter" class="mono text-emerald" style="font-weight:700;">0 / 5000 · OK</span>
@@ -1014,6 +1136,12 @@
           </label>
           <button type="button" class="btn btn-sky" id="btnExpLoadEditors">📥 Cargar en Editores</button>
           <button type="button" class="btn btn-rose" id="btnExpClearLib">🗑️ Limpiar Librería</button>
+          <div class="exp-lang-bar" id="expLangBar" title="Filtro rápido por idioma original de las canciones">
+            <span class="exp-lang-lbl">Idioma:</span>
+            <button type="button" class="exp-lang-tab active-all" data-lang="all" id="btnExpLangAll">🌐 Todos (0)</button>
+            <button type="button" class="exp-lang-tab" data-lang="latino" id="btnExpLangLatino">🌎 Latino (0)</button>
+            <button type="button" class="exp-lang-tab" data-lang="otros" id="btnExpLangOtros">🌍 Otros Idiomas (0)</button>
+          </div>
         </div>
         <div class="row" style="font-size:11.5px;gap:12px;">
           <span class="text-emerald"><span class="legend-dot" style="background:#10b981;"></span>Verde: Perfecto (≥85%)</span>
@@ -1853,6 +1981,192 @@
         const ft = $(`${kind}LyricsFooter`);
         ft.textContent = `${lLen.toLocaleString()} / 5000 · ${status}`;
         ft.className = `mono ${lCls}`;
+        if (typeof renderEditorHighlight === 'function') renderEditorHighlight(kind);
+      }
+
+      // ---------- Resaltado de Riesgo + Sintaxis en Editores (igual a Desktop) ----------
+      let lastOrigRisk = null;
+      const SENSITIVE_61_RE = /^(?:sex|sexo|sexy|droga|drogas|pistola|pistolas|matar|mato|sangre|puta|putas|puto|cabron|cabrones|maldito|maldita|diablo|infierno|perreo|bellaqueo|culo|culos|teta|tetas|marihuana|cocaina|alcohol|borracho|borracha|tequila|desnuda|desnudo|mamar|chupar|chingar|verga|pendejo|zorra|perra|nalgas|nalga|veneno|pecado|pecados|caliente|mojada|cama|fuck|shit|bitch|ass|weed|cocaine|kill|blood|gun|dick|pussy)$/i;
+
+      function stripAccentsBasic(s) {
+        return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      }
+
+      function escapeHtml(s) {
+        return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function desyllabifyLine(s) {
+        return (s || '').replace(/([A-Za-zÁÉÍÓÚÜÑáéíóúüñ])-([A-Za-zÁÉÍÓÚÜÑáéíóúüñ])/g, '$1$2');
+      }
+
+      function hasPhoneticCamo(line) {
+        const s = line || '';
+        if (/[·•]/.test(s)) return true;
+        if (/\b[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{1,2}\s+[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{1,2}\s+[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{1,2}\b/.test(s)) return true;
+        if (/['’](?:l|m|n|s|r|t|d)\b/i.test(s) || /\b(?:pa'|to'|na'|vo'|ta'|ma')\b/i.test(s)) return true;
+        return false;
+      }
+
+      function computeRiskAnalysis(docText) {
+        const normDoc = (docText || '').replace(/\r\n?/g, '\n');
+        const lines = normDoc.split('\n');
+        let startBody = 0;
+        const idx4 = (docText || '').indexOf("4. CAMPO 'LYRICS'");
+        if (idx4 !== -1) {
+          for (let i = 0; i < lines.length; i++) {
+            if (lines[i].startsWith("4. CAMPO 'LYRICS'")) {
+              startBody = (i + 1 < lines.length && lines[i + 1].trim().startsWith('---')) ? i + 2 : i + 1;
+              break;
+            }
+          }
+        }
+        const sungEntries = [];
+        const normCounts = {};
+        let inChorus = false;
+        let skipNextTag = false;
+
+        for (let i = startBody; i < lines.length; i++) {
+          const s = lines[i].trim();
+          if (!s) { skipNextTag = false; continue; }
+          if (s.startsWith('[') && s.endsWith(']')) {
+            const sl = s.toLowerCase();
+            if (PRIMARY_TAG_RE.test(s)) {
+              inChorus = /(?:chorus|coro|hook|refrain|drop)/.test(sl);
+            }
+            skipNextTag = sl.includes('producer tag');
+            continue;
+          }
+          if (skipNextTag) { skipNextTag = false; continue; }
+          if ((s.startsWith('(') && s.endsWith(')')) && s.length < 36) continue;
+          if (/sheyver|in tha mix/i.test(s)) continue;
+
+          const cleanPlain = desyllabifyLine(s);
+          const norm = cleanPlain.toLowerCase().replace(/[^a-z0-9áéíóúüñçğıöüş']+/g, ' ').trim();
+          const words = norm ? norm.split(/\s+/).filter(Boolean) : [];
+          if (!words.length) continue;
+          normCounts[norm] = (normCounts[norm] || 0) + 1;
+
+          const wordsRaw = s.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ'\-]+/g) || [];
+          const camoTokens = wordsRaw.filter(w => (w.includes('-') && w !== w.toUpperCase()) || w.includes("'")).length;
+          const hasHyphens = camoTokens >= Math.max(1, Math.floor(wordsRaw.length / 3));
+          const has61 = hasPhoneticCamo(s);
+          const sensHits = words.filter(w => SENSITIVE_61_RE.test(stripAccentsBasic(w)));
+          const isCamouflaged = (hasHyphens || has61) && sensHits.length === 0;
+
+          sungEntries.push({
+            docIdx: i, raw: s, norm, wordCount: words.length,
+            inChorus, isCamouflaged, hasHyphensOnly: hasHyphens && !has61,
+            hasSens: sensHits.length > 0
+          });
+        }
+
+        if (!sungEntries.length) {
+          return { riskPct: 0, riskLevel: 'BAJO', totalSung: 0, repeatedPlain: 0, highSet: new Set(), medSet: new Set(), safeSet: new Set(), summary: 'Sin líneas cantadas para analizar.' };
+        }
+
+        const highSet = new Set(), medSet = new Set(), safeSet = new Set();
+        let plainCount = 0, repeatedPlain = 0, sensPlain = 0, riskPoints = 0;
+
+        for (const ent of sungEntries) {
+          const rep = normCounts[ent.norm] || 1;
+          if (ent.isCamouflaged) {
+            if (ent.hasHyphensOnly && rep >= 2 && ent.wordCount >= 3) {
+              medSet.add(ent.docIdx); riskPoints += 0.35; continue;
+            }
+            safeSet.add(ent.docIdx); continue;
+          }
+          plainCount++;
+          const isRep = rep >= 2 && ent.wordCount >= 3;
+          if (isRep) repeatedPlain++;
+          if (ent.hasSens) sensPlain++;
+
+          if (ent.hasSens || isRep || ent.inChorus) {
+            highSet.add(ent.docIdx);
+            riskPoints += (isRep || ent.hasSens) ? 1.4 : 1.05;
+          } else if (ent.wordCount >= 4) {
+            medSet.add(ent.docIdx);
+            riskPoints += 0.65;
+          } else {
+            safeSet.add(ent.docIdx);
+            riskPoints += 0.15;
+          }
+        }
+
+        const total = sungEntries.length;
+        const plainPct = Math.round((plainCount / total) * 100);
+        const rawPct = Math.min(100, Math.round((riskPoints / Math.max(1, total)) * 88));
+        let riskPct = rawPct;
+        if (repeatedPlain >= 4 || sensPlain >= 1 || (plainPct >= 85 && total >= 6)) {
+          riskPct = Math.max(rawPct, plainPct >= 85 ? 68 : 58);
+        }
+        const riskLevel = riskPct >= 65 ? 'ALTO' : (riskPct >= 35 ? 'MEDIO' : 'BAJO');
+        const summary = `Rojo: ${highSet.size} · Amarillo: ${medSet.size} · Verde: ${safeSet.size} | Sugerencia: Anti-Filtro ${riskLevel === 'ALTO' ? '55%' : '35%'}`;
+        return { riskPct, riskLevel, totalSung: total, repeatedPlain, highSet, medSet, safeSet, summary };
+      }
+
+      function renderEditorHighlight(kind) {
+        const ta = $(kind === 'orig' ? 'origEditor' : 'espEditor');
+        const bd = $(kind === 'orig' ? 'origBackdrop' : 'espBackdrop');
+        const wrap = $(kind === 'orig' ? 'origEditorWrap' : 'espEditorWrap');
+        if (!ta || !bd || !wrap) return;
+
+        const colorsEnabled = kind === 'orig' ? (!$('chkOrigColors') || $('chkOrigColors').checked) : true;
+        wrap.classList.toggle('hl-plain', !colorsEnabled);
+        if (!colorsEnabled) return;
+
+        const risk = kind === 'orig' ? lastOrigRisk : null;
+        const highSet = risk ? risk.highSet : null;
+        const medSet = risk ? risk.medSet : null;
+        const safeSet = risk ? risk.safeSet : null;
+
+        const lines = (ta.value || '').split('\n');
+        const htmlLines = new Array(lines.length);
+        for (let i = 0; i < lines.length; i++) {
+          const rawLine = lines[i];
+          const s = rawLine.trim();
+          let cls = 'hl-line';
+          if (s) {
+            if (s.startsWith('===') || s.startsWith('---')) cls += ' hl-divider';
+            else if (/^[0-4]\.\s+CAMPO\s+'/.test(s) || s.startsWith('[OPCION ')) cls += ' hl-sec-hdr';
+            else if (s.startsWith('[') && s.endsWith(']')) {
+              const sl = s.toLowerCase();
+              if (sl.includes('producer') || sl.includes('dj transition') || sl.includes('spoken')) cls += ' hl-prod-tag';
+              else if (sl.includes('adaptar')) cls += ' hl-todo';
+              else if (PRIMARY_TAG_RE.test(s)) cls += ' hl-suno-tag';
+              else cls += ' hl-sub-tag';
+            } else if (s.startsWith('(') && s.endsWith(')')) {
+              cls += ' hl-paren';
+            } else if (highSet && highSet.has(i)) {
+              cls += ' hl-risk-high';
+            } else if (medSet && medSet.has(i)) {
+              cls += ' hl-risk-med';
+            } else if (safeSet && safeSet.has(i)) {
+              cls += ' hl-risk-safe';
+            }
+          }
+          htmlLines[i] = `<span class="${cls}">${rawLine ? escapeHtml(rawLine) : '&#8203;'}</span>`;
+        }
+        bd.innerHTML = htmlLines.join('');
+        syncBackdropScroll(kind);
+      }
+
+      function syncBackdropScroll(kind) {
+        const ta = $(kind === 'orig' ? 'origEditor' : 'espEditor');
+        const bd = $(kind === 'orig' ? 'origBackdrop' : 'espBackdrop');
+        if (!ta || !bd) return;
+        if (ta.clientWidth > 0) bd.style.width = ta.clientWidth + 'px';
+        bd.scrollTop = ta.scrollTop;
+        bd.scrollLeft = ta.scrollLeft;
+      }
+
+      function bindEditorBackdrop(kind) {
+        const ta = $(kind === 'orig' ? 'origEditor' : 'espEditor');
+        if (!ta) return;
+        ta.addEventListener('scroll', () => syncBackdropScroll(kind));
+        if (typeof ResizeObserver !== 'undefined') {
+          new ResizeObserver(() => syncBackdropScroll(kind)).observe(ta);
+        }
       }
 
       // ---------- Adaptación de secciones por género ----------
@@ -2231,38 +2545,45 @@
       }
 
       function analyzeOriginal(silent = false) {
-        const txt = $('origEditor').value.trim();
-        if (!txt) {
+        const txt = $('origEditor').value;
+        if (!txt.trim()) {
+          lastOrigRisk = null;
           $('origRiskPill').textContent = 'RIESGO: —';
           $('origRiskPill').className = 'pill';
           $('origDiag1').textContent = 'Estilo original: — | Bases detectadas: —';
           $('origDiag2').textContent = 'Estructura: — | Pega una letra y pulsa «🔎 Analizar Todo».';
+          renderEditorHighlight('orig');
           return;
         }
         const mBpm = txt.match(/(\d{2,3}(?:\.\d+)?)\s*BPM/i);
         const bpm = mBpm ? mBpm[1] : '—';
-        const lines = extractFields(txt).lyrics.split('\n').filter(l => l.trim() && !/^\[.*\]$/.test(l.trim()));
-        const counts = {};
-        let rep = 0;
-        lines.forEach(l => {
-          const k = l.toLowerCase().replace(/[^a-záéíóúüñ0-9]/g, '');
-          if (k.length < 6) return;
-          counts[k] = (counts[k] || 0) + 1;
-          if (counts[k] >= 2) rep++;
-        });
-        const pct = Math.min(98, Math.round((rep / Math.max(1, lines.length)) * 110 + (lines.length > 10 ? 22 : 10)));
-        const lvl = pct >= 65 ? 'ALTO' : (pct >= 35 ? 'MEDIO' : 'BAJO');
+        const risk = computeRiskAnalysis(txt);
+        lastOrigRisk = risk;
+        const pct = risk.riskPct;
+        const lvl = risk.riskLevel;
         $('origRiskPill').textContent = `RIESGO: ${lvl} (${pct}%)`;
         $('origRiskPill').className = 'pill ' + (lvl === 'ALTO' ? 'pill-rose' : (lvl === 'MEDIO' ? 'pill-amber' : 'pill-emerald'));
         const tags = (txt.match(/^\[(?:Intro|Verse|Pre-?Chorus|Chorus|Bridge|Outro)[^\]]*\]/gim) || []).map(t => t.replace(/[\[\]]/g, '').split('-')[0].trim());
-        $('origDiag1').textContent = `Tempo: ${bpm} BPM | Versos: ${lines.length} | Repetidos: ${rep}`;
-        $('origDiag2').textContent = `Estructura: ${tags.slice(0, 8).join(' → ') || 'Libre'} | Sugerencia: aplicar ${lvl === 'ALTO' ? '55%' : '40%'} desde el final.`;
+        $('origDiag1').textContent = `Tempo: ${bpm} BPM | Versos: ${risk.totalSung} | Repetidos: ${risk.repeatedPlain} | ${risk.summary}`;
+        $('origDiag2').textContent = `Estructura: ${tags.slice(0, 8).join(' → ') || 'Libre'}`;
+        renderEditorHighlight('orig');
         if (!silent) showToast(`Análisis listo: Riesgo ${lvl} (${pct}%)`);
       }
 
       // ---------- Original & Español Events ----------
       try {
-        $('origEditor').addEventListener('input', () => { try { localStorage.setItem(LS.ORIG, $('origEditor').value); } catch (e) {} syncEditorBars('orig'); });
+        let origRiskTimer = null;
+        $('origEditor').addEventListener('input', () => {
+          try { localStorage.setItem(LS.ORIG, $('origEditor').value); } catch (e) {}
+          syncEditorBars('orig');
+          clearTimeout(origRiskTimer);
+          origRiskTimer = setTimeout(() => analyzeOriginal(true), 220);
+        });
+        if ($('chkOrigColors')) {
+          $('chkOrigColors').addEventListener('change', () => renderEditorHighlight('orig'));
+        }
+        bindEditorBackdrop('orig');
+        bindEditorBackdrop('esp');
         $('espEditor').addEventListener('input', () => { try { localStorage.setItem(LS.ESP, $('espEditor').value); } catch (e) {} syncEditorBars('esp'); });
         $('btnOrigRestore').addEventListener('click', () => { if (backups.orig !== null) { $('origEditor').value = backups.orig; backups.orig = null; syncEditorBars('orig'); analyzeOriginal(true); showToast('Original restaurado'); } });
         $('btnEspRestore').addEventListener('click', () => { if (backups.esp !== null) { $('espEditor').value = backups.esp; backups.esp = null; syncEditorBars('esp'); showToast('Español restaurado'); } });
@@ -2778,7 +3099,130 @@
       }
 
       // ---------- Explorador (IndexedDB + Lotes de 10 + Colores Verde/Azul/Amarillo) ----------
-      let expSort = { col: 'slug', desc: false }, expSelected = null;
+      let expSort = { col: 'slug', desc: false }, expSelected = null, expLangFilter = 'all';
+
+      const FOREIGN_LANG_KWS = [
+        'ingles', 'english', 'turco', 'turkish', 'rumano', 'romanian', 'hindi',
+        'bulgaro', 'bulgarian', 'persa', 'farsi', 'uzbek', 'armen', 'punjabi',
+        'portugues', 'portuguese', 'frances', 'french', 'italiano', 'italian',
+        'arabe', 'arabic', 'bilingue', 'spanglish', 'patois', 'urdu', 'telugu',
+        'tamil', 'ruso', 'russian', 'aleman', 'german', 'sueco', 'noruego', 'danes',
+        'uigur', 'uyghur', 'trilingue', 'serbio', 'serbian'
+      ];
+      const NON_LATIN_STRONG_KWS = [
+        'turco', 'turkish', 'rumano', 'romanian', 'hindi', 'bulgaro', 'bulgarian',
+        'persa', 'farsi', 'uzbek', 'armen', 'punjabi', 'frances', 'french',
+        'italiano', 'italian', 'arabe', 'arabic', 'urdu', 'telugu', 'tamil',
+        'ruso', 'russian', 'aleman', 'german', 'sueco', 'noruego', 'danes',
+        'uigur', 'uyghur', 'serbio', 'serbian', 'griego', 'greek', 'albanes', 'albanian',
+        'polaco', 'polish', 'coreano', 'korean', 'japones', 'japanese', 'chino', 'chinese'
+      ];
+      const ISO_LANG_MAP = {
+        ro: ['Otro Idioma', 'Rumano'], ru: ['Otro Idioma', 'Ruso'], bg: ['Otro Idioma', 'Búlgaro'],
+        tr: ['Otro Idioma', 'Turco'], pt: ['Otro Idioma', 'Portugués'], en: ['Otro Idioma', 'Inglés'],
+        uz: ['Otro Idioma', 'Uzbeko'], hi: ['Otro Idioma', 'Hindi'], fa: ['Otro Idioma', 'Persa'],
+        ar: ['Otro Idioma', 'Árabe'], fr: ['Otro Idioma', 'Francés'], it: ['Otro Idioma', 'Italiano'],
+        de: ['Otro Idioma', 'Alemán'], es: ['Español', 'Español']
+      };
+      const ES_FUNC_WORDS = new Set(['que','de','la','el','en','por','con','para','amor','mi','tu','te','yo','no','si','cuando','pero','como','solo','corazon','vida','noche','quiero','eres','esta','este','todo','nada','siempre','nunca','donde','ahora','tus','mis','sus','una','uno','del','los','las','mas','sin','porque','aunque','quien','hasta','desde','aqui']);
+      const EN_FUNC_WORDS = new Set(['the','and','you','me','my','to','in','on','is','it','love','baby','drop','rock','tonight','floor','with','your','want','know','that','this','are','was','have','she','he','we','for','all','from','what','when','why','never','feel']);
+      const PT_FUNC_WORDS = new Set(['nao','voce','eu','pra','comigo','meu','minha','faz','vem','vai','hoje','nosso','nossa','tudo','bem','assim','ate']);
+
+      function detectTxtLangInfo(text) {
+        const t = (text || '').replace(/\r\n?/g, '\n');
+        const m = t.match(/(?:^|\n)\s*-?\s*Idioma(?:\s+original)?\s*:\s*(.+)/i);
+        if (m) {
+          const rawVal = m[1].trim();
+          const low = stripAccentsBasic(rawVal).toLowerCase().trim();
+          if (ISO_LANG_MAP[low]) return ISO_LANG_MAP[low];
+          const hasStrongNonLatin = NON_LATIN_STRONG_KWS.some(k => low.includes(k));
+          if (!hasStrongNonLatin) {
+            if (low.startsWith('espanol')) return ['Español', 'Español'];
+            if ((low.includes('espanol') || low.includes('spanglish')) && (
+              low.startsWith('bilingue') || low.startsWith('trilingue') || low.startsWith('spanglish') ||
+              low.includes('quechua') || low.includes('reggaeton') || low.includes('latino')
+            )) {
+              if (!(low.startsWith('bilingue ingles') && !low.includes('spanglish') && !low.includes('reggaeton') && !low.includes('latino'))) {
+                return ['Español', 'Español'];
+              }
+            }
+          }
+          if (FOREIGN_LANG_KWS.some(k => low.includes(k))) {
+            const lbl = rawVal.split('(')[0].split('+')[0].trim().slice(0, 24) || 'Otro Idioma';
+            return ['Otro Idioma', lbl];
+          }
+          if (low.includes('instrumental')) return ['Español', 'Instrumental'];
+          if (low.includes('espanol')) return ['Español', 'Español'];
+        }
+        const mEx = t.match(/2\.\s*CAMPO\s*'EXCLUDE STYLES'[^\n]*:\n-+\n([^\n]+)/i);
+        const exLow = mEx ? mEx[1].toLowerCase() : '';
+        if (['turkish','romanian','hindi','bulgarian','persian','uzbek','armenian','arabic','portuguese','russian','serbian'].some(x => exLow.includes(x))) {
+          return ['Otro Idioma', 'Otro Idioma'];
+        }
+        const lyr = extractFields(t).lyrics || '';
+        const bodyLines = lyr.split('\n').map(s => s.trim()).filter(s => s && !(s.startsWith('[') && s.endsWith(']')));
+        const cleanBody = bodyLines.join(' ').replace(/\[[^\]]+\]/g, ' ');
+        const lowAcc = cleanBody.toLowerCase();
+        const lowPlain = stripAccentsBasic(lowAcc);
+        const words = lowPlain.match(/[a-z]+/g) || [];
+        let esHits = 0, enHits = 0, ptHits = (cleanBody.match(/[ãõçÃÕÇ]/g) || []).length;
+        for (const w of words) {
+          if (ES_FUNC_WORDS.has(w)) esHits++;
+          if (EN_FUNC_WORDS.has(w)) enHits++;
+          if (PT_FUNC_WORDS.has(w)) ptHits++;
+        }
+        const accHits = (lowAcc.match(/[áéíóúñ¿¡]/g) || []).length;
+        if (ptHits >= 3 && ptHits >= Math.floor(esHits / 2)) return ['Otro Idioma', 'Portugués'];
+        if (words.length && (esHits + accHits >= 5) && enHits <= Math.max(2, Math.floor(esHits / 4))) return ['Español', 'Español'];
+        if (enHits > esHits && enHits >= 3) return ['Otro Idioma', 'Inglés'];
+        if (!bodyLines.length) return ['Español', 'Instrumental'];
+        return (esHits + accHits) >= 3 ? ['Español', 'Español'] : ['Otro Idioma', 'Otro Idioma'];
+      }
+
+      function resolveItemLang(it) {
+        if (it.langGroup && (it.langGroup === 'Español' || it.langGroup === 'Otro Idioma')) {
+          return [it.langGroup, it.langLabel || it.langGroup];
+        }
+        const origT = (it.origContent || '').replace(/\r\n?/g, '\n');
+        const espT = (it.espContent || '').replace(/\r\n?/g, '\n');
+        if (origT) {
+          const hasExplicit = /(?:^|\n)\s*-?\s*Idioma(?:\s+original)?\s*:/i.test(origT);
+          let [grp, lbl] = detectTxtLangInfo(origT);
+          if (grp === 'Español' && !hasExplicit && espT) {
+            const mExE = espT.match(/2\.\s*CAMPO\s*'EXCLUDE STYLES'[^\n]*:\n-+\n([^\n]+)/i);
+            const exE = mExE ? mExE[1].toLowerCase() : '';
+            const pairs = [['turkish','Turco'],['romanian','Rumano'],['hindi','Hindi'],['bulgarian','Búlgaro'],['persian','Persa'],['uzbek','Uzbeko'],['armenian','Armenio'],['arabic','Árabe'],['portuguese','Portugués'],['russian','Ruso'],['serbian','Serbio']];
+            for (const [fk, fl] of pairs) {
+              if (exE.includes(fk)) { grp = 'Otro Idioma'; lbl = fl; break; }
+            }
+          }
+          it.langGroup = grp; it.langLabel = lbl;
+          return [grp, lbl];
+        }
+        if (espT) {
+          const [grp, lbl] = detectTxtLangInfo(espT);
+          it.langGroup = grp; it.langLabel = lbl;
+          return [grp, lbl];
+        }
+        it.langGroup = 'Español'; it.langLabel = 'Español';
+        return ['Español', 'Español'];
+      }
+
+      function updateExpLangTabs(totalN, latN, othN) {
+        const bAll = $('btnExpLangAll'), bLat = $('btnExpLangLatino'), bOth = $('btnExpLangOtros');
+        if (!bAll || !bLat || !bOth) return;
+        bAll.textContent = `🌐 Todos (${totalN})`;
+        bLat.textContent = `🌎 Latino (${latN})`;
+        bOth.textContent = `🌍 Otros Idiomas (${othN})`;
+        bAll.className = 'exp-lang-tab' + (expLangFilter === 'all' ? ' active-all' : '');
+        bLat.className = 'exp-lang-tab' + (expLangFilter === 'latino' ? ' active-latino' : '');
+        bOth.className = 'exp-lang-tab' + (expLangFilter === 'otros' ? ' active-otros' : '');
+      }
+
+      function setExpLangFilter(mode) {
+        expLangFilter = (mode === 'latino' || mode === 'otros') ? mode : 'all';
+        renderExplorer();
+      }
 
       const IDB_NAME = 'suno_cover_studio_db';
       const IDB_VERSION = 1;
@@ -2898,15 +3342,16 @@
         return { score, tier, cls, note: `${bNote} • ${kNote}` };
       }
 
-      function renderCompatTable(target) {
+      function renderCompatTable(target, pool = null) {
         const tb = $('compatBody');
         if (!target) {
           $('compatTarget').textContent = 'Selecciona una canción arriba para analizar';
           tb.innerHTML = '<tr><td colspan="6" class="empty-state">Sin canción seleccionada.</td></tr>';
           return;
         }
+        const srcPool = Array.isArray(pool) ? pool : library;
         $('compatTarget').textContent = `Base: ${target.slug} (${target.bpm || '—'} BPM • ${target.key || '—'})`;
-        const matches = library.filter(it => it.slug !== target.slug).map(c => {
+        const matches = srcPool.filter(it => it.slug !== target.slug).map(c => {
           const info = calcCompat(target, c);
           return { slug: c.slug, bpm: c.bpm, key: c.key || '—', ...info };
         }).sort((a, b) => b.score - a.score);
@@ -2938,19 +3383,35 @@
       function renderExplorer() {
         updateDecoderSuggestions();
         const q = $('expSearch').value.trim().toLowerCase();
-        const filtered = library.filter(it => !q || `${it.slug} ${it.bpm || ''} ${it.key || ''} ${it.style || ''}`.toLowerCase().includes(q));
+        const textMatched = library.filter(it => {
+          const [lg, ll] = resolveItemLang(it);
+          return !q || `${it.slug} ${it.bpm || ''} ${it.key || ''} ${it.style || ''} ${ll} ${lg}`.toLowerCase().includes(q);
+        });
+        const totalN = textMatched.length;
+        const latN = textMatched.filter(it => (it.langGroup || 'Español') === 'Español').length;
+        const othN = totalN - latN;
+        updateExpLangTabs(totalN, latN, othN);
+
+        const filtered = textMatched.filter(it => {
+          const isLat = (it.langGroup || 'Español') === 'Español';
+          if (expLangFilter === 'latino') return isLat;
+          if (expLangFilter === 'otros') return !isLat;
+          return true;
+        });
+
         filtered.sort((a, b) => {
           let va = a[expSort.col], vb = b[expSort.col];
           if (expSort.col === 'bpm') { va = va || 0; vb = vb || 0; return expSort.desc ? vb - va : va - vb; }
           return expSort.desc ? String(vb || '').localeCompare(String(va || '')) : String(va || '').localeCompare(String(vb || ''));
         });
-        $('expCount').textContent = `${library.length} temas`;
+        const withBpm = filtered.filter(x => x.bpm).length;
+        $('expCount').textContent = `${filtered.length} temas (${withBpm} c/BPM)`;
         const tb = $('expBody');
         if (!filtered.length) {
-          tb.innerHTML = `<tr><td colspan="8" class="empty-state">${library.length ? 'No hay resultados para tu búsqueda.' : 'Tu Explorador está vacío. Usa «📂 Importar .txt» o «⬆️ Importar .json» para cargar tu librería real.'}</td></tr>`;
+          tb.innerHTML = `<tr><td colspan="8" class="empty-state">${library.length ? 'No hay resultados para tu filtro actual.' : 'Tu Explorador está vacío. Usa «📂 Importar .txt» o «⬆️ Importar .json» para cargar tu librería real.'}</td></tr>`;
           renderCompatTable(null); return;
         }
-        const target = library.find(x => x.slug === expSelected) || null;
+        const target = filtered.find(x => x.slug === expSelected) || null;
         tb.innerHTML = filtered.map(it => {
           const isSel = target && target.slug === it.slug;
           const info = (target && !isSel) ? calcCompat(target, it) : null;
@@ -2978,7 +3439,7 @@
           });
           tr.addEventListener('dblclick', loadSelectedIntoEditors);
         });
-        renderCompatTable(target);
+        renderCompatTable(target, filtered);
       }
 
       function loadSelectedIntoEditors() {
@@ -2987,11 +3448,16 @@
         if (it.origContent) { $('origEditor').value = it.origContent; $('origFileName').value = it.origName || ''; syncEditorBars('orig'); analyzeOriginal(true); }
         if (it.espContent) { $('espEditor').value = it.espContent; $('espFileName').value = it.espName || ''; syncEditorBars('esp'); }
         switchTab(it.origContent ? 'orig' : 'esp');
+        requestAnimationFrame(() => { syncBackdropScroll('orig'); syncBackdropScroll('esp'); });
         showToast(`Cargado: ${it.slug}`);
       }
 
       try {
         $('expSearch').addEventListener('input', renderExplorer);
+        ['btnExpLangAll', 'btnExpLangLatino', 'btnExpLangOtros'].forEach(id => {
+          const btn = $(id);
+          if (btn) btn.addEventListener('click', () => setExpLangFilter(btn.dataset.lang));
+        });
         document.querySelectorAll('th.sortable').forEach(th => th.addEventListener('click', () => { const c = th.dataset.sort; expSort = { col: c, desc: expSort.col === c ? !expSort.desc : false }; renderExplorer(); }));
         $('btnExpLoadEditors').addEventListener('click', loadSelectedIntoEditors);
         $('expTxtInput').addEventListener('change', async (e) => {
@@ -3013,6 +3479,8 @@
               if (meta.style && !entry.style) entry.style = meta.style;
               if (meta.isEsp) { entry.espName = meta.name; entry.espContent = meta.content; }
               else { entry.origName = meta.name; entry.origContent = meta.content; }
+              delete entry.langGroup; delete entry.langLabel;
+              resolveItemLang(entry);
               map.set(meta.slug, entry);
             }
             processed = Math.min(total, i + batch.length);
@@ -3037,7 +3505,14 @@
           try {
             const parsed = JSON.parse(await f.text());
             if (!Array.isArray(parsed)) throw new Error('JSON inválido');
-            library = parsed;
+            library = parsed.map(x => {
+              const obj = Object.assign({}, x);
+              if (obj.langGroup !== 'Español' && obj.langGroup !== 'Otro Idioma') {
+                delete obj.langGroup; delete obj.langLabel;
+              }
+              resolveItemLang(obj);
+              return obj;
+            });
             await saveLib();
             renderExplorer();
             showToast(`Librería restaurada (${library.length} temas)`);
